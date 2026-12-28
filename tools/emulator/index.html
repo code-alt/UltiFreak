@@ -51,8 +51,14 @@ details{margin-top:14px;background:var(--case);border-radius:12px;padding:12px 1
 details p{color:var(--dim);max-width:75ch;margin:8px 0 14px}
 #cover{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent);display:grid;place-items:center;padding:20px;z-index:5}
 #cover[hidden]{display:none}#cover div{background:var(--case);border-radius:12px;padding:24px 28px;max-width:460px;text-align:center}
-#cover p{margin:0 0 16px}#start{background:var(--hot);color:#fff;border-color:transparent;font-weight:600;padding:10px 22px}
-@media (prefers-color-scheme:dark){#start{color:#1a0e08}}
+#cover p{margin:0 0 16px}#start,#open2{background:var(--hot);color:#fff;border-color:transparent;font-weight:600;padding:10px 22px}
+@media (prefers-color-scheme:dark){#start,#open2{color:#1a0e08}}
+#start[hidden],#open2[hidden]{display:none}#cover #get,#cover #wait{color:var(--dim);margin:18px 0 0}#get[hidden]{display:none}#get a{color:inherit}#bad{color:var(--hot);font-weight:600}#wait{font-variant-numeric:tabular-nums}
+#cover p{overflow-wrap:anywhere}#steps{list-style:none;margin:0 auto;padding:0;width:max-content;max-width:100%;text-align:left}#steps[hidden]{display:none}#steps li{display:flex;gap:10px;align-items:center;padding:5px 0;color:var(--dim)}
+#steps li::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}#steps .done::before{background:var(--dim);border-color:var(--dim)}
+#steps .now{color:var(--ink);font-weight:600}#steps .now::before{border-color:var(--hot);border-right-color:transparent;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){#steps .now::before{animation:none;background:var(--hot)}}
+#drop{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent);outline:4px dashed var(--hot);outline-offset:-16px;font-size:20px;pointer-events:none}#drop[hidden]{display:none}
 @media (max-width:900px){.w3,.w4,.w5,.w6,.w7{grid-column:span 6}}
 @media (max-width:620px){main{padding:10px}.panel{padding:12px;gap:18px}.w3,.w4,.w5,.w6,.w7{grid-column:1/-1}#keys .hint{display:none}h1{width:100%}header label.f{flex:1 1 100%}header select{flex:1;max-width:none}}
 </style>
@@ -62,6 +68,7 @@ details p{color:var(--dim);max-width:75ch;margin:8px 0 14px}
 <header>
   <h1>MiniFreak emulator</h1>
   <label class="f">Firmware <select id="fw"></select></label>
+  <button id="open">Open firmware</button><input type="file" id="fwfile" accept=".mnf,.zip" hidden>
   <label class="f">Preset <select id="preset"></select></label>
   <button id="prev" aria-label="Previous preset">&lsaquo;</button><button id="next" aria-label="Next preset">&rsaquo;</button>
 </header>
@@ -98,7 +105,10 @@ details p{color:var(--dim);max-width:75ch;margin:8px 0 14px}
   <p>Original: the oscillators, envelopes, LFOs, modulation, voice handling and knob texts are the firmware's own code. Modelled: the analog filter and output, which are circuits, so their tone and levels are approximate. Missing: the digital effects, the sequencer and arpeggiator, and the real screen graphics.</p>
 </details>
 </main>
-<div id="cover"><div><p id="msg">Connecting ...</p><button id="start" hidden>Turn on the sound</button></div></div>
+<div id="cover"><div><p id="msg" role="status">Connecting ...</p><p id="bad" role="alert" hidden></p><ol id="steps" hidden></ol><p id="wait" hidden></p>
+  <button id="start" hidden>Turn on the sound</button><button id="open2" hidden>Open firmware</button>
+  <p id="get" hidden>No file yet? Get it from <a href="https://www.arturia.com/support/downloads-manuals" target="_blank" rel="noopener">Arturia</a>, and add mods with the <a href="https://code-alt.github.io/UltiFreak/" target="_blank" rel="noopener">web patcher</a>.</p></div></div>
+<div id="drop" hidden><b>Drop the firmware to open it</b></div>
 <script>
 const $=i=>document.getElementById(i),B=new Set([1,2,11,12,27,104,107,108,111,196,197]);
 const CURVE=['Default','Quick'],PERC=['Default','Percussive'],RETR=['Free','Poly key','Mono key','Legato key','One','Other LFO','Cycling env','Seq start'],WAVE=['Sine','Triangle','Saw','Square','S&H','Slew S&H','Exp saw','Exp ramp','Shaper'],QUANT=['Continuous','Chromatic','Octaves','Fifths','Minor','Major','Phrygian dom','Minor 9th','Major 9th','Minor penta','Major penta'],ONOFF=['Off','On'];
@@ -188,27 +198,53 @@ function events(){
  for(const [i,k] of [['wt',0],['smp',1]])$(i).onchange=e=>{send({t:'sound',kind:k,name:e.target.value});show(e.target.value,k?'Sample':'Wavetable');e.target.blur()};
  $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=new OfflineAudioContext(1,1,48000),a=await o.decodeAudioData(await f.arrayBuffer()),n=Math.min(a.length,480000),x=new Float32Array(n);for(let c=0;c<a.numberOfChannels;c++){const d=a.getChannelData(c);for(let i=0;i<n;i++)x[i]+=d[i]/a.numberOfChannels}
    const nm=new TextEncoder().encode(f.name).slice(0,200),b=new Uint8Array(2+nm.length+n*2),v=new DataView(b.buffer);b[0]=83;b[1]=nm.length;b.set(nm,2);for(let i=0;i<n;i++)v.setInt16(2+nm.length+2*i,Math.max(-1,Math.min(1,x[i]))*32000,true);ws.send(b);$('sname').textContent=''}catch{$('sname').textContent='This file could not be read.'}};
- $('fw').onchange=e=>{cover('Loading '+e.target.value+' ...');send({t:'firmware',name:e.target.value})};
+ $('fw').onchange=e=>{coming=e.target.value;cover('Loading '+coming);send({t:'firmware',name:coming})};
+ $('open').onclick=$('open2').onclick=()=>$('fwfile').click();
+ $('fwfile').onchange=e=>{const f=e.target.files[0];if(f)firmware(f);e.target.value=''};
+ const files=e=>[...e.dataTransfer?.types||[]].includes('Files');let deep=0;
+ addEventListener('dragenter',e=>{if(files(e)){deep++;$('drop').hidden=false}});
+ addEventListener('dragleave',e=>{if(files(e)&&--deep<=0){deep=0;$('drop').hidden=true}});
+ addEventListener('dragover',e=>{if(files(e))e.preventDefault()});
+ addEventListener('drop',e=>{if(!files(e))return;e.preventDefault();deep=0;$('drop').hidden=true;firmware(e.dataTransfer.files[0])});
  $('start').onclick=audio;
  navigator.requestMIDIAccess?.().then(m=>{const hook=()=>m.inputs.forEach(i=>i.onmidimessage=e=>{const [s,n,v]=e.data,c=s&240;if(c===144&&v)note(n,1,v);else if(c===128||c===144)note(n,0)});hook();m.onstatechange=hook}).catch(()=>{});
 }
-function cover(t,b){$('cover').hidden=false;$('msg').textContent=t;$('start').hidden=!b}
+let coming='',back='',drawn='';
+// b: 'start' or 'open2', the button to show
+function cover(t,b,bad){$('cover').hidden=false;$('msg').textContent=t;$('start').hidden=b!=='start';$('start').textContent=ctx&&ctx.state==='running'?'Keep playing':'Turn on the sound';$('open2').hidden=$('get').hidden=b!=='open2';$('bad').hidden=!bad;$('bad').textContent=bad||'';$('steps').hidden=$('wait').hidden=true}
+function steps(s){
+ const at=s.steps.indexOf(s.busy);cover('Getting '+s.firmware+' ready');$('steps').hidden=$('wait').hidden=false;
+ const l=s.steps.map((t,i)=>`<li class="${i<at?'done':i===at?'now':''}">${t}</li>`).join('');if(l!==drawn)$('steps').innerHTML=drawn=l;  // or the marker would start over each time
+ $('wait').textContent=Math.floor(s.seconds/60)+':'+String(s.seconds%60).padStart(2,'0')+' so far. This usually takes two to four minutes, but only the first time with each firmware.'}
+// a copy goes into the firmware folder, then the server starts again with it
+async function firmware(f){
+ const was=back,no=t=>was?cover(was,'open2',t):cover('The firmware was not changed.','start',t);
+ if(!st&&!was)return;                                    // one is still loading
+ if(!/\.(mnf|zip)$/i.test(f.name))return no('Only .mnf and .zip files work here.');
+ if(!f.size||f.size>64e6)return no('This is not a MiniFreak firmware file: its size is wrong.');
+ cover('Opening '+f.name);
+ try{const r=await fetch('/firmware?name='+encodeURIComponent(f.name),{method:'POST',body:f}),m=await r.json();if(!r.ok)return no(m.error);
+  coming=m.name;back='';cover('Loading '+coming);if(!ws||ws.readyState>1)setTimeout(connect,600)}
+ catch{no('The emulator did not answer. Is its window still open?')}}
 async function audio(){
  if(!ctx){ctx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});await ctx.audioWorklet.addModule('/worklet.js');node=new AudioWorkletNode(ctx,'synth',{numberOfInputs:0,outputChannelCount:[2]});node.connect(ctx.destination);node.port.onmessage=e=>{miss=e.data.miss;send({t:'pull',n:e.data.n})}}
  await ctx.resume();$('cover').hidden=true;$('start').blur();
 }
 function draw(){const c=$('scope'),w=c.width=c.clientWidth,h=c.height=c.clientHeight,g=c.getContext('2d');let s=0;for(let i=1;i<500;i++){const a=buf[bp+i&1023],b=buf[bp+i+1&1023];if(a<=0&&b>0){s=i;break}}
  let k=.02;for(const x of buf)k=Math.max(k,Math.abs(x));g.strokeStyle='#dff1ff';g.lineWidth=1.5;g.beginPath();for(let x=0;x<w;x++){const y=buf[bp+s+Math.floor(x*500/w)&1023];g.lineTo(x,h/2-y/k*h*.42)}g.stroke();requestAnimationFrame(draw)}
+let tries=0;
 async function connect(){
- let s;try{s=await(await fetch('/status')).json()}catch{cover('The emulator is not running. Start it with "MiniFreak emulator" on your desktop.');return setTimeout(connect,1000)}
- if(s.error)return cover(s.error);
- if(!s.ready){cover((s.busy||'Starting ...')+(s.busy.startsWith('Transl')?' This happens only the first time.':''));return setTimeout(connect,500)}
- st=s;types=s.types;const fill=(e,l,v)=>{e.innerHTML='';l.forEach((t,i)=>e.add(new Option(t,v?i:t)))};
+ let s;try{s=await(await fetch('/status')).json()}catch{cover(coming&&++tries<20?'Loading '+coming:'The emulator is not running. Double-click "MiniFreak emulator.bat" to start it.');return setTimeout(connect,1000)}
+ tries=0;
+ if(s.empty)return cover(back='Open a MiniFreak 5.0.1 firmware to begin, stock or modded. You can also drop the file here.','open2');
+ if(s.error)return cover(back='This firmware could not be started. Try another one.','open2',s.error);
+ if(!s.ready){s.first?steps(s):cover('Loading '+s.firmware);return setTimeout(connect,500)}
+ st=s;coming=back='';types=s.types;const fill=(e,l,v)=>{e.innerHTML='';l.forEach((t,i)=>e.add(new Option(t,v?i:t)))};
  fill($('t0'),types[0],1);fill($('t1'),types[1],1);fill($('fw'),s.firmwares);$('fw').value=s.firmware;fill($('preset'),['Init',...s.presets]);
  fill($('wt'),s.wavetables);fill($('smp'),s.samples);
  ws=new WebSocket('ws://'+location.host+'/ws');ws.binaryType='arraybuffer';ws.onmessage=message;
- ws.onopen=()=>{held.clear();send({t:'hello'});send({t:'gain',v:$('vol').value/20});show('MiniFreak',s.firmware.replace(/\.mnf$/,''));ctx&&ctx.state==='running'?($('cover').hidden=true,node.port.postMessage('reset')):cover('Play with your computer keyboard, the keys on the page or a MIDI keyboard.',1)};
- ws.onclose=()=>{cover('Reconnecting ...');setTimeout(connect,600)};
+ ws.onopen=()=>{held.clear();send({t:'hello'});send({t:'gain',v:$('vol').value/20});show('MiniFreak',s.firmware.replace(/\.mnf$/,''));ctx&&ctx.state==='running'?($('cover').hidden=true,node.port.postMessage('reset')):cover('Play with your computer keyboard, the keys on the page or a MIDI keyboard.','start')};
+ ws.onclose=()=>{st=null;cover(coming?'Loading '+coming:'Reconnecting ...');setTimeout(connect,600)};
 }
 setInterval(()=>{if(ctx&&ws?.readyState===1&&$('cover').hidden){send({t:'levels'});if(miss!==seen){seen=miss;when=Date.now()}$('stat').textContent=seen&&Date.now()-when<3000?'Audio dropout':''}},70);
 make();keyboard();events();connect();draw();

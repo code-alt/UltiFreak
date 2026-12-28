@@ -10,3 +10,5 @@
 *.bin
 extracted/
 __pycache__/
+tools/emulator/firmware/*
+!tools/emulator/firmware/README.txt

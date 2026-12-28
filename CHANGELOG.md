@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+**Emulator**
+- "Open firmware" button, and drag and drop anywhere on the page
+- firmware goes into `tools/emulator/firmware/` instead of Downloads; `.zip` files work too
+- the first start shows its steps and the time so far
+- clear messages for files that are not MiniFreak 5.0.1
+
 ## 1.0.0 (2026-12-28)
 First release, for MiniFreak firmware 5.0.1.2787. Tested on a MiniFreak 37, not on a MiniFreak 49.
 

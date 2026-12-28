@@ -15,6 +15,8 @@ STOP, SHARED = 0x081FFFF0, 0x38000000
 VERSION = "3"                                                  # change to force a new translation
 REGIONS = ((0, 0x10000), (0x08000000, 0x200000), (0x10000000, 0x48000), (0x20000000, 0x100000), (0x24000000, 0x80000),
            (0x30000000, 0x48000), (0x38000000, 0x110000), (0x90000000, 0x1000000), (0xC0000000, 0x4000000))
+# what a first start shows; the middle two only happen once per firmware
+STEPS = ("Reading the firmware", "Translating its audio code", "Compiling it for this computer", "Starting the synth")
 SAMPLE, SAMPLE_LEN = 0x38010000, 0x20000                       # where the emulator keeps the sample of the sample engines
 
 
@@ -84,7 +86,7 @@ class Audio:
         dll = os.path.join(CACHE, name + ".dll")
         if os.path.exists(dll): return dll
         os.makedirs(CACHE, exist_ok=True)
-        say("Translating the audio firmware (once per firmware, about two minutes) ...")
+        say(STEPS[1])
         mem = dict(s.start)
         end = 0x08000000 + len(im)
         def read(a, n):
@@ -99,6 +101,7 @@ class Audio:
         r.build(seeds)
         c = os.path.join(CACHE, name + ".c")
         inc = lambda f: '#include "%s"\n' % os.path.join(HERE, f).replace("\\", "/")
+        say(STEPS[2])
         with open(c, "w") as f: f.write(inc("runtime.h") + r.source() + inc("runtime.c") + inc("host.c"))
         p = subprocess.run([sys.executable, "-m", "ziglang", "cc", "-target", "x86_64-windows-gnu", "-march=x86_64_v3", "-O1", "-g0", "-shared",
                             "-ffp-contract=off", "-fno-math-errno", "-w", "-o", dll + ".tmp", c], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -106,7 +109,7 @@ class Audio:
         os.replace(dll + ".tmp", dll)
         for f in (c, dll[:-4] + ".lib", dll + ".tmp.pdb", dll[:-4] + ".dll.pdb"):
             if os.path.exists(f): os.remove(f)
-        say("Done.")
+        say(STEPS[3])
         return dll
 
     def put(s, a, b): s.d.mem_put(a, bytes(b), len(b))

@@ -2,10 +2,16 @@
 
 Plays a MiniFreak 5.0.1 firmware package, stock or modded, on a Windows PC. The page opens in the browser; everything runs and stays on the computer.
 
-> Independent research, not affiliated with or endorsed by Arturia. The firmware is not included: put your own `.mnf` file into Downloads.
+> Independent research, not affiliated with or endorsed by Arturia. The firmware is not included: you open your own file.
 
 ## Start
-Double-click `MiniFreak emulator.bat`. It needs Python 3. The first start installs three Python packages into `%USERPROFILE%\.modfreak-emulator`; the first time with each firmware takes two to four minutes to translate it.
+1. Install [Python 3](https://www.python.org/downloads/).
+2. Double-click `MiniFreak emulator.bat`. The first start installs three Python packages into `%USERPROFILE%\.modfreak-emulator` and needs the internet for that. Then the page opens in the browser.
+3. Click "Open firmware", or drop the file on the page: MiniFreak 5.0.1 as `.mnf` or `.zip`, [from Arturia](https://www.arturia.com/support/downloads-manuals) or from the [web patcher](https://code-alt.github.io/UltiFreak/).
+
+The first time with each firmware usually takes two to four minutes, because its audio code is translated for the computer. The page shows how far it is. After that, the same file opens in seconds.
+
+Opened files are copied to the [firmware](firmware/) folder and appear in the "Firmware" list; you can also put them there yourself. To remove one, delete it from the folder. The emulator starts with the one added or opened last. A firmware dragged onto `MiniFreak emulator.bat` opens without a copy.
 
 Play with the computer keyboard (Z row and Q row), the keys on the page or a MIDI keyboard. Drag a knob up or down (Shift = fine), or use the mouse wheel; double-click resets it. Each LFO has knobs for its amount on pitch and cutoff (two cells of the synth's matrix). With [mod 015](../../mods/015_envelope_shapes/README.md) in the package, the envelope has four more knobs. With MiniFreak V installed, its factory presets, wavetables and samples appear in the lists.
 

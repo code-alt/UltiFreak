@@ -2,13 +2,14 @@
 """Playable MiniFreak emulator: python tools/emulator/server.py [firmware.mnf]
 
 Opens a page in the browser. Everything stays on this computer (127.0.0.1)."""
-import base64, glob, hashlib, json, math, os, re, struct, subprocess, sys, threading, time, traceback, webbrowser
+import base64, glob, hashlib, json, math, os, re, struct, subprocess, sys, threading, time, traceback, urllib.parse, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = 8717
 URL = "http://127.0.0.1:%d/" % PORT
 HOME = os.path.expanduser("~")
+FIRMWARE = os.path.join(HERE, "firmware")                     # ignored by git, except for its README.txt
 NEXT = os.path.join(HOME, ".modfreak-emulator", "next.txt")
 ARTURIA = [r"C:\ProgramData\Arturia\Analog Lab V\resources\MiniFreak V\resources\HardwarePresets", r"C:\ProgramData\Arturia\MiniFreak V\resources\HardwarePresets"]
 WAVETABLES = r"C:\ProgramData\Arturia\Samples\MiniFreak V\Factory\WT\Factory"          # 24-bit, 512 values per cycle
@@ -52,8 +53,31 @@ def fits(p):
     return KNOWN[k]
 
 def firmwares():
-    r = [p for d in ("", "/MiniFreak*") for p in glob.glob(HOME + "/Downloads%s/*.mnf" % d) if fits(p)]
-    return sorted(r, key=os.path.getmtime, reverse=True)
+    """what lies in the firmware folder; the one last copied there or opened comes first"""
+    r = [os.path.join(FIRMWARE, n) for n in (os.listdir(FIRMWARE) if os.path.isdir(FIRMWARE) else []) if n.lower().endswith((".mnf", ".zip"))]
+    return sorted(filter(fits, r), key=lambda p: max(os.path.getmtime(p), os.path.getctime(p)), reverse=True)
+
+def keep(name, data):
+    """put a firmware from the page into the firmware folder -> path; ValueError says what is wrong with it"""
+    base = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", os.path.basename(name.replace("\\", "/")))
+    base = re.sub(r"\.(mnf|zip)$", "", base, flags=re.I).strip(" .")[:120] or "firmware"
+    os.makedirs(FIRMWARE, exist_ok=True)
+    t = os.path.join(FIRMWARE, "new.tmp")
+    try:
+        with open(t, "wb") as f: f.write(data)
+        if not fits(t):
+            from engine import image
+            try: image(t, "main_CM7")
+            except Exception: raise ValueError("This is not a MiniFreak firmware file. It has to be the .mnf or .zip from Arturia, or one from the web patcher.")
+            raise ValueError("This is a different firmware version. The emulator only plays 5.0.1, stock or modded.")
+        for i in range(1, 1000):
+            p = os.path.join(FIRMWARE, base + (" (%d)" % i if i > 1 else "") + ".mnf")
+            if not os.path.exists(p): os.replace(t, p); return p
+            with open(p, "rb") as f:
+                if f.read() == data: return p                 # already here
+    finally:
+        if os.path.exists(t): os.remove(t)
+    raise ValueError("The file could not be saved.")
 
 def presets():
     r = {}
@@ -188,13 +212,26 @@ def pluck():
 
 
 class Hub:
-    def __init__(s): s.session, s.busy, s.error, s.path = None, "", "", None
+    def __init__(s): s.session, s.busy, s.error, s.path, s.first, s.since = None, "", "", None, False, time.time()
+
+    def say(s, t):
+        """the next step; the page asks for it. Translating means that this firmware is new here"""
+        from engine import STEPS
+        s.busy, s.first = t, s.first or t == STEPS[1]
+        print("  " + t + (" (usually two to four minutes in total, only once per firmware)" if t == STEPS[1] else ""), flush=True)
 
     def open(s, path):
         """a new firmware needs a new process, because the audio code owns a fixed address range"""
-        s.busy, s.path = "Loading the firmware ...", path
+        from engine import STEPS
+        s.path, s.since = path, time.time()
+        print(os.path.basename(path), flush=True)
+        s.say(STEPS[0])
         def work():
-            try: s.session = Session(path, lambda t: setattr(s, "busy", t))
+            try:
+                if not os.path.isfile(path): s.error = "The file was not found: " + path
+                elif not fits(path): s.error = os.path.basename(path) + " is not a MiniFreak 5.0.1 firmware. The emulator only plays 5.0.1, stock or modded."
+                else: s.session = Session(path, s.say)
+                print("  " + (s.error or "Ready"), flush=True)
             except Exception as e:
                 traceback.print_exc()
                 s.error = "%s: %s" % (type(e).__name__, e)
@@ -225,13 +262,29 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/": return s.reply(open(os.path.join(HERE, "index.html"), "rb").read(), "text/html; charset=utf-8")
         if p == "/worklet.js": return s.reply(WORKLET.encode(), "text/javascript")
         if p == "/status":
+            from engine import STEPS
             h = HUB.session
-            return s.reply({"busy": HUB.busy, "error": HUB.error, "ready": bool(h), "firmware": os.path.basename(HUB.path or ""), "firmwares": [os.path.basename(x) for x in firmwares()],
+            return s.reply({"empty": not HUB.path, "first": HUB.first, "steps": STEPS, "seconds": int(time.time() - HUB.since), "busy": HUB.busy, "error": HUB.error, "ready": bool(h), "firmware": os.path.basename(HUB.path or ""), "firmwares": [os.path.basename(x) for x in firmwares()],
                             "presets": [os.path.splitext(os.path.basename(x))[0] for x in presets()],
                             "wavetables": list(sounds(WAVETABLES)), "samples": list(sounds(SAMPLES)),
                             "types": [[t[1] for t in x] for x in h.types] if h else None})
         if p == "/ws": return s.socket()
         s.reply({"error": "not found"}, code=404)
+
+    def do_POST(s):
+        """a firmware from the page: /firmware?name=..."""
+        s.close_connection = True
+        if not s.local(): return s.reply({"error": "local use only"}, code=403)
+        u = urllib.parse.urlsplit(s.path)
+        n = int(s.headers.get("Content-Length") or 0)
+        if u.path != "/firmware": return s.reply({"error": "not found"}, code=404)
+        if not 0 < n <= 64_000_000: return s.reply({"error": "This is not a MiniFreak firmware file: its size is wrong."}, code=400)
+        data = s.rfile.read(n)
+        if HUB.busy: return s.reply({"error": "Another firmware is still loading. Try again when it is ready."}, code=409)
+        try: p = keep(urllib.parse.parse_qs(u.query).get("name", [""])[0], data)
+        except (ValueError, OSError) as e: return s.reply({"error": str(e)}, code=400)
+        s.reply({"name": os.path.basename(p)}); s.wfile.flush()
+        restart(p)
 
     # ---- websocket
     def socket(s):
@@ -312,7 +365,10 @@ class Handler(BaseHTTPRequestHandler):
 
 def restart(path):
     """tell the parent process (main) which firmware comes next"""
-    open(NEXT, "w", encoding="utf-8").write(path)
+    os.makedirs(os.path.dirname(NEXT), exist_ok=True)
+    with open(NEXT, "w", encoding="utf-8") as f: f.write(path)
+    try: os.utime(path)                                       # comes first at the next start
+    except OSError: pass
     os._exit(3)
 
 WORKLET = """
@@ -345,12 +401,12 @@ def serve(f, browser):
         webbrowser.open(URL)
         return print("The emulator is already running: " + URL)
     if f: HUB.open(f)
-    else: HUB.error = "No MiniFreak 5.0.1 firmware found. Put the file (.mnf) into Downloads and start again."
     if browser: webbrowser.open(URL)
     srv.serve_forever()
 
 
 def main():
+    for o in (sys.stdout, sys.stderr): o.reconfigure(errors="replace")   # any file name can be printed
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     f = a[0] if a else next(iter(firmwares()), "")
     if "--child" in sys.argv: return serve(f, "--browser" in sys.argv)
