@@ -4,7 +4,7 @@
 
 **Status:** the slot itself works on the device and is saved in presets, also in heavy stacks (2026-12-27, then part of mod 006). Modulation was added later and is reported to work as well. The protection from Preset Operations is checked in the emulator only.
 
-**Version 2** (2026-12-28) fixes a lock-up of the FX chip with very heavy sets, see below. It is checked in the emulator, not on the device yet.
+**Version 2** (2026-12-28) fixes a lock-up of the FX chip with very heavy sets, see below. It works on the device (2026-12-28): no set tried there locked it up.
 
 ## Use
 The FX **slot button** goes 1, 2, 3, 4, 1. In slot 4 all three slot lights are on and the screen says "FX 4". Everything else works as in slot 3: on/off, Type, the knobs, the knob memory, modulation. Slot 4 comes after the other three.
