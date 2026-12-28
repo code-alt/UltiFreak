@@ -38,7 +38,7 @@ Turn the FX **Type** knob past Vocoder Ext.
 
 ## Risk
 - A modified FX image is accepted by the updater and runs (2026-12-27).
-- Going back to the official FX image has not been tried yet. The image contains no code to write its own flash, so the update is driven from outside, and the official package should replace it. See [recovery.md](../../notes/recovery.md).
+- Going back to the official FX image works: flash the official package as usual (2026-12-28). See [recovery.md](../../notes/recovery.md).
 - The package builder changes this image only with `--allow-fx-chip`.
 
 ## Limits

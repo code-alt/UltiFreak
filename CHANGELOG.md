@@ -27,7 +27,7 @@ First release, for MiniFreak firmware 5.0.1.2787. Tested on a MiniFreak 37, not 
 **Limits**
 - With 007, slot 4 cannot be switched on if the set of effects is too heavy for the FX chip.
 - MiniFreak V shows and plays stock types instead of the added oscillators and effects, and does not know the fourth slot.
-- Going back to the official firmware after changing the FX chip (006, 007) has not been tried yet. See [notes/recovery.md](notes/recovery.md).
+- Going back to the official firmware works, also after the FX chip was changed (006, 007). Presets that use an added oscillator or effect load on the official firmware, but those sounds do not work there. Do not save over them on the official firmware if you want them back.
 
 SHA-256 of the file with all mods:
 `15c2a5cefd1980c1e76c1d7f39015d2965538fb5f93e687ab713d42fd4167c8c`

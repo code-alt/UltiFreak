@@ -20,7 +20,7 @@ Research as of 2026-12-11. The sources are forum reports by users. The official 
 - Shift/Octave is probably read by a UI controller (ui_matrix/ui_kbd). If its firmware is broken, the key combination may no longer work. → **For now mod only CM4/CM7, never the ui_\* images.**
 - The only known check is the XOR sum in the header. **Practical test 2026-12-12:** a modified CM4 image with a correct XOR sum is accepted (a test build with one changed label). So there is no signature check.
 
-- **FX image (mod 006, 2026-12-27):** the chip has one 128 KB flash sector and the image has neither flash unlock keys nor a jump to a boot loader. It cannot replace itself, so the update must be driven from outside, probably by the main chip. A bad FX image should therefore be replaceable with the official package. **Not tested.** A modified FX image with an unchanged version number was accepted and runs (2026-12-27), so the updater does not skip it.
+- **FX image (mod 006, 2026-12-27):** the chip has one 128 KB flash sector and the image has neither flash unlock keys nor a jump to a boot loader. It cannot replace itself, so the update must be driven from outside, probably by the main chip. A bad FX image should therefore be replaceable with the official package. **Confirmed 2026-12-28** for a working modified image: flashing the official 5.0.1 package brings back the stock effects. A broken FX image has not been tried. A modified FX image with an unchanged version number was accepted and runs (2026-12-27), so the updater does not skip it.
 
 ## Procedure before the first mod
 1. ~~Dress rehearsal~~ **done 2026-12-12:** both paths work with the original 5.0.1, the normal path and the button path (see below).
