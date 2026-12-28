@@ -2,7 +2,7 @@
 
 > Independent research, not affiliated with or endorsed by Arturia. Arturia and MiniFreak are trademarks of Arturia; the firmware is © Arturia and is not included here. Flashing modified firmware is at your own risk and may void your warranty.
 
-**Status:** the slot itself works on the device and is saved in presets, also in heavy stacks (2026-12-27, then part of mod 006). Modulation was added later and is reported to work as well. The protection from Preset Operations is checked in the emulator only.
+**Status:** the slot itself works on the device and is saved in presets, also in heavy stacks (2026-12-27, then part of mod 006). Modulation was added later and is reported to work as well. The protection from Preset Operations works too.
 
 **Version 2** (2026-12-28) fixes a lock-up of the FX chip with very heavy sets, see below. It works on the device (2026-12-28): no set tried there locked it up.
 

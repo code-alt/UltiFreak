@@ -25,7 +25,7 @@ The original 5.0.1 CM4 image ends at `0x081b9ce0`. The appended code must stay b
 | `0x081bb070`–`0x081bb19b` | 005_fast_lfos | 300 bytes | works on the device |
 | `0x081bb19c`–`0x081bc1ff` | 006_custom_fx, 007_fourth_fx_slot | 2512 bytes, 2492 bytes, both 4060 | one place for both, see below; works on the device |
 | `0x081bc200`–`0x081bc3ff` | 004_analog_filter_types | 128 bytes | works on the device |
-| `0x081bc400`–`0x081bc7ff` | 009_fx_order | 988 bytes | works on the device; what it does with sets that are too heavy (2026-12-28) not tested there yet |
+| `0x081bc400`–`0x081bc7ff` | 009_fx_order | 988 bytes | works on the device |
 | `0x081bc800`–`0x081bc9ff` | 006 and 007 together | 264 bytes | what does not fit into their slot; was 010 until 2026-12-28 |
 | `0x081bca00`–`0x081bcbff` | 011_saved_values | 476 bytes | works on the device |
 | `0x081bcc00`–`0x081bcdff` | 012_transpose | 368 bytes | works on the device |
@@ -80,15 +80,12 @@ All for firmware 5.0.1.2787. "The device" is a MiniFreak 37; nothing here was te
 | 001 (v3) + 002 (v9) | `8294714621575bff05194210f9fd4da66aadde48fa4a829e615f68254612d4a8` | tested on the device (Shift + step channel with pop-up incl. power cycle) |
 | 001 to 012 | `1316c23e369b680c3814263e1d00c4cd75413feedc26a5a1a19f778a51199fd2` | works on the device (2026-12-27), with 008 v1 and 012 v1: see their pages |
 | 001 to 012 | `80b8acf5297af725ce632de0de8511a4d031cf8c5e9cac3b857a45bdac54b660` | works on the device except for 008 v2: see its page |
-| 001 to 012 | `d47eceab4bba60f5eb3ad0ade128f62b1798ca1a3b431ed0f1637c250b9b6983` | with 008 v3, not tested on the device yet |
 | 001 to 013 | `f04db3f102d386aff1a1fe343ea116a58596fe4a94ec05aa01fe71a11abdfacb` | with 008 v3 and the first light show; only the CM4 image differs from the rows above |
-| 001 to 013 | `26ad6f1791e3fa9c00efe0abc9b159e25e225f9212c8bcf07826f1625752f8a8` | the same with the light show's settings, not tested on the device yet |
-| 001 to 014 | `5bec494da2be324c4f9cdc32481fbb449940765f0a0bbd80c62615ba8637f805` | with settings and guide in the Utility menu, not tested on the device yet |
 | 001 to 015 | `34837aa64df592392d8b14919e424a249537b047f1ecc4c939ee44e51ea9e733` | with the envelope shapes, works on the device (2026-12-28) |
 | 001 to 015 | `01d99b4777b071c6ef87c9461e9f8532ba2ce1ab9c4c33319ae3f5d155e2a872` | with 008 v4 and 010 v2, works on the device (2026-12-28) |
 | 001 to 015 | `f444df7d292a04ae3b624807a7179cade5947c2de05f8f166cb56e29c6c190d8` | with 010 v3, works on the device (2026-12-28); pops with Shimmer next to Multi Comp or a vocoder |
 | 001 to 015 | `0222cf945fc439966d9c30fcad50d2b0a0c8c5441079cc199a7e79e2d71cdd3b` | with 006 v3: works on the device (2026-12-28), but **too heavy a set with slot 4 locks up the FX chip until the power goes off**, see [007](007_fourth_fx_slot/README.md) |
-| 001 to 015 | `15c2a5cefd1980c1e76c1d7f39015d2965538fb5f93e687ab713d42fd4167c8c` | with 007 v2, which prevents that; works on the device (2026-12-28), no set tried locked it up |
+| 001 to 015 | `15c2a5cefd1980c1e76c1d7f39015d2965538fb5f93e687ab713d42fd4167c8c` | with 007 v2, which prevents that; **version 1.0.0**: works on the device (2026-12-28), no set tried locked it up |
 
 The [web patcher](../docs/index.html) builds any combination and gives the same bytes as `build_mnf.py`. After a change to a mod:
 

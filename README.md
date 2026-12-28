@@ -6,7 +6,7 @@
 >
 > Not affiliated with, endorsed by or supported by Arturia. This repository contains no Arturia firmware. You need the official package from Arturia.
 
-**[Open the web patcher](https://code-alt.github.io/UltiFreak/)**
+**Version 1.0.0** ([changes](CHANGELOG.md)) · **[Open the web patcher](https://code-alt.github.io/UltiFreak/)**
 
 Everything here is public and open source: the mods, the patcher, the emulator and the research notes. See [License](#license).
 
@@ -22,7 +22,7 @@ Built on **[modfreak](https://github.com/durchgemacht/modfreak) by [durchgemacht
 | [003 too many oscillators](mods/003_too_many_oscillators/README.md) | 13 new oscillators, 7 new effects for osc 1's sound, and osc 1's wavetable, sample and granular engines on osc 2. No stock type is replaced. Also changes the CM7 image. | works on the device; MiniFreak V shows and plays a stock type instead |
 | [004 analog filter types](mods/004_analog_filter_types/README.md) | The filter's Type button reaches all seven analog filter types instead of three. | works on the device |
 | [005 fast lfos](mods/005_fast_lfos/README.md) | The Rate knob of both LFOs goes on behind 100, in semitones up to 784 Hz. Also changes the CM7 image. | works on the device |
-| [006 custom fx](mods/006_custom_fx/README.md) | Seven more effects: Shimmer, Spring, Reverse, Cloud, Rotary, Tremolo, Tape. Changes the FX image. | works on the device; version 3 (no pops in heavy stacks, longer Reverse) only checked in the emulator so far |
+| [006 custom fx](mods/006_custom_fx/README.md) | Seven more effects: Shimmer, Spring, Reverse, Cloud, Rotary, Tremolo, Tape. Changes the FX image. | works on the device |
 | [007 fourth fx slot](mods/007_fourth_fx_slot/README.md) | A fourth FX slot, with modulation. Changes the FX image. | works on the device. MiniFreak V does not know it |
 | [015 envelope shapes](mods/015_envelope_shapes/README.md) | **Shift + Attack, Decay, Sustain, Release:** delay, hold, a sustain that fades or rises, and a delayed release. Also changes the CM7 image. | works on the device |
 

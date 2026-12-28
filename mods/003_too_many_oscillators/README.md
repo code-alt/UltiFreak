@@ -101,9 +101,6 @@ python3 -I tools/build_mnf.py <official-5.0.1-package> mods/003_too_many_oscilla
 ```
 | Mods | SHA-256 | |
 |---|---|---|
-| 003 | `c6f61e46cdd902ebbbf427078143abd6d774dfc808ef1535d47bd15fdef6299c` | v3, emulator only |
-| 001 + 002 + 003 | `099f429c1df234d927081f2870829cba2df453dd92c6d01b67fa41a7d36bf5af` | v3, emulator only |
-| 001 + 002 + 003 + 004 | `c306f552159e4753bc3adb4a9fc4fdaebeb28daf7bc620963d82e91bbe648dc7` | v3, emulator only |
 | 001 + 002 + 003 | `5d86e964eba7de4045d621c8931cae58f4f6783147013429fed8d3f41bcd3e5e` | v1, works on the device |
 
 Only after changing the source: `pip install ziglang`, then `python3 mods/003_too_many_oscillators/build.py <official-5.0.1-package>`.

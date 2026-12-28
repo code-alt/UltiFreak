@@ -1,0 +1,33 @@
+# Changelog
+
+## 1.0.0 (2026-12-28)
+First release, for MiniFreak firmware 5.0.1.2787. Tested on a MiniFreak 37, not on a MiniFreak 49.
+
+**Sound**
+- 003: 13 new oscillators, 7 new effects for oscillator 1, and oscillator 1's wavetable, sample and granular engines on oscillator 2
+- 004: all seven analog filter types
+- 005: audio-rate LFOs, up to 784 Hz
+- 006: Shimmer, Spring, Reverse, Cloud, Rotary, Tremolo and Tape
+- 007: a fourth FX slot with modulation
+- 015: delay, hold, fading or rising sustain, and delayed release for the envelope
+
+**Playing and editing**
+- 002: MIDI channel from the step buttons
+- 008: keep the sequence when changing sounds
+- 009: move effects between slots
+- 010: compare with the stored sound
+- 011: show when a knob is back at its stored value
+- 012: transpose by semitones
+
+**Screen, lights and menu**
+- 001: wider volume bar on the oscillator page
+- 013: light show on the matrix and step pads
+- 014: mod settings and guide in the Utility menu
+
+**Limits**
+- With 007, slot 4 cannot be switched on if the set of effects is too heavy for the FX chip.
+- MiniFreak V shows and plays stock types instead of the added oscillators and effects, and does not know the fourth slot.
+- Going back to the official firmware after changing the FX chip (006, 007) has not been tried yet. See [notes/recovery.md](notes/recovery.md).
+
+SHA-256 of the file with all mods:
+`15c2a5cefd1980c1e76c1d7f39015d2965538fb5f93e687ab713d42fd4167c8c`
