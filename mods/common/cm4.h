@@ -25,7 +25,7 @@ typedef struct { uint16_t control; uint8_t pressed; } Button;
 // Screens. Mod 007 (fourth FX slot) puts its own object at +0x66c.
 #define UI 0x10010834u
 #define UI_FX WORD(UI + 0x66c)
-typedef struct { const ParamsClass *c; const volatile uint8_t *shown; void (*next)(Params *, uint32_t); } FourthSlot;
+typedef struct { const ParamsClass *c; const volatile uint8_t *shown; void (*next)(Params *, uint32_t); int (*refuse)(void); } FourthSlot;
 static inline const FourthSlot *fourth(void) { return UI_FX && UI_FX != (uint32_t)FX ? (const FourthSlot *)UI_FX : 0; }
 
 static inline void popup(const char *text) { FN(void, 0x0817dfe4, uint32_t, const char *, int)(UI, text, 1); }

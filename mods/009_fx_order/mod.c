@@ -64,6 +64,8 @@ static void move(int direction) {
       return;
     }
   }
+  // an effect that is on goes to slot 4, which was off: that may be too much for the FX chip
+  if ((b == 3 && x[ON] > 16383 && four->refuse()) || (a == 3 && y[ON] > 16383 && four->refuse())) return;
   write(b, x);
   write(a, y);
   for (uint32_t i = 87; i < 96; i++) retarget(i, a, b); // the matrix

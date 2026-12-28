@@ -99,19 +99,24 @@ static void four_type(uint32_t p) { // with the knobs it had
   FW_RESTORING = 0;
   FW_FLAGS &= ~8u;
 }
-// More than the FX chip can calculate? p = the type for this slot. The chip calculates slots 1
-// to 3 even when they are off. Three effects alone always fit.
+// More than the FX chip can calculate with slot 4 on? p = the type for this slot. The chip
+// calculates slots 1 to 3 even when they are off. Slot 4 costs nothing while it is off, and
+// three effects alone always fit.
 EXTRA static int heavy(uint32_t p, uint32_t slot) {
-  if (slot != 3 && !four_get(0)) return 0;
   uint32_t n = loads[p];
   for (uint32_t s = 0; s < 4; s++)
     if (s != slot) n += loads[s == 3 ? four_position() : slot_position(s)];
   return n > LIMIT;
 }
-static void too_heavy(void) { FW_POPUP(UI, " FX chip: \nat its limit", 1); }
+// Slot 4 is about to be switched on
+static int refuse(void) {
+  if (four_get(0) || !heavy(four_position(), 3)) return 0;
+  FW_POPUP(UI, " FX chip: \nat its limit", 1);
+  return 1;
+}
 static void four_set(uint32_t k, int32_t v) {
   if (k > 5) return;
-  if (!k && v > 16383 && heavy(four_position(), 3)) { too_heavy(); return; }
+  if (!k && v > 16383 && refuse()) return;
   MEM->writing = 1;
   if (!four_valid()) set_raw(6, SIGN << 4 | 4), four_type(0);
   if (k == 0) set_raw(6, (int32_t)(SIGN << 4 | (uint32_t)(v > 16383) << 3 | 4));
@@ -134,7 +139,7 @@ static void window_set(Params *w, uint32_t id, int32_t v) {
 static const ParamsClass window_class = {0, 0, window_set, window_get};
 extern void slot_button(Params *, uint32_t);
 // Behind the class: what the mods in ../common/cm4.h know as FourthSlot
-static const struct { Params p; const uint8_t *shown; void (*next)(Params *, uint32_t); } window = {{&window_class}, &MEM->shown, slot_button};
+static const struct { Params p; const uint8_t *shown; void (*next)(Params *, uint32_t); int (*refuse)(void); } window = {{&window_class}, &MEM->shown, slot_button, refuse};
 USED const Params *const window_pointer = &window.p;
 #define WINDOW ((Params *)&window)
 
@@ -246,7 +251,7 @@ EXTRA static uint32_t users(uint32_t p, uint32_t slot) {
 // the others exist three times. The vocoders make no sense behind the other slots.
 EXTRA static int taken(uint32_t p, uint32_t now, uint32_t slot) {
 #if SLOT4
-  if (loads[p] > loads[now] && heavy(p, slot)) return 2; // a lighter one than now is always fine
+  if (four_get(0) && loads[p] > loads[now] && heavy(p, slot)) return 1; // a lighter one than now is always fine
 #endif
   if (p > 12) return 0;
   if (slot == 3 && p > 10) return 1;
@@ -260,18 +265,15 @@ USED void turn_type(int delta) {
   uint32_t old = position(window_get(WINDOW, slot * 9 + 1)), me = MEM->shown && slot == 2 ? 3 : slot;
   int i = 0, last = 12 + N;
   while (i < last && order[i] != old) i++;
-  int from = i, t, why = 0;
+  int from = i;
   do { // like the firmware: the whole step again if that one is taken
     i += delta;
     if (i < 0 || i > last) { // if the end is taken: the nearest free one
       i = i < 0 ? 0 : last;
-      while (i != from && (t = taken(order[i], old, me))) why |= t, i += i < from ? 1 : -1;
+      while (i != from && taken(order[i], old, me)) i += i < from ? 1 : -1;
       break;
     }
-  } while ((t = taken(order[i], old, me)) && (why |= t));
-#if SLOT4
-  if (i == from && why & 2) { too_heavy(); return; }
-#endif
+  } while (taken(order[i], old, me));
   window_set(WINDOW, slot * 9 + 1, type_value(order[i]));
 }
 
