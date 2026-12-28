@@ -14,6 +14,7 @@ The FX **slot button** goes 1, 2, 3, 4, 1. In slot 4 all three slot lights are o
 - **Utility > Preset Operations** (swap, paste and erase FX) act on slots 1 to 3 and leave slot 4 and its modulation alone. To move an effect in or out of slot 4, use [mod 009](../009_fx_order/README.md).
 
 ## Limits
+- **The FX chip is full when [mod 006](../006_custom_fx/README.md) is installed too:** 96 bytes of its 128 KB are left (over 99.9 % used), so there is no room for additional effects. This is safe: the chip only reads this storage while it runs. This mod alone takes 832 bytes and leaves 7648.
 - The official firmware and MiniFreak V do not know slot 4. MiniFreak V does not show it properly (seen on 2026-12-27); what it does to slot 4 when it saves a preset is not known.
 - **Load:** the stock firmware's heaviest set of three is Multi Comp and two SuperUnisons. The same with a third SuperUnison in slot 4 runs about 18 % more code. Heavy stacks were reported to work on the device (2026-12-27).
 - It changes the FX image. See the risk section of [mod 006](../006_custom_fx/README.md).

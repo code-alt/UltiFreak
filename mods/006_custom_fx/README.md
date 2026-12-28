@@ -42,6 +42,7 @@ Turn the FX **Type** knob past Vocoder Ext.
 - The package builder changes this image only with `--allow-fx-chip`.
 
 ## Limits
+- **The FX chip is full.** Together with the [fourth FX slot](../007_fourth_fx_slot/README.md), 96 bytes of its 128 KB are left (over 99.9 % used), so there is no room for additional effects: a new one would have to replace another. Without the fourth slot 800 bytes are left, which is still too little for most effects. This is safe: the chip only reads this storage while it runs, and the build stops if something does not fit.
 - **Official firmware and MiniFreak V** show and play Bit Crusher instead. Moving the FX type in MiniFreak V replaces the effect.
 - Shimmer's Time is the time until the tail is 60 dB down, measured with Shimmer at 0. More Shimmer makes the tail shorter.
 - Turning the Type knob while a note sounds can click, as with the stock effects.
