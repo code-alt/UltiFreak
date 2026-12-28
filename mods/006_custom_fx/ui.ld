@@ -11,6 +11,8 @@ fw_0818d8f8 = 0x0818d8f8;
 SECTIONS {
   . = 0x081bb19c;
   .text : { *(.text*) *(.rodata*) . = ALIGN(4); }
+  . = 0x081bc800; /* free, 512 bytes; used when both mods do not fit into the slot */
+  .extra : { *(.extra*) . = ALIGN(4); }
   /DISCARD/ : { *(.ARM.*) *(.comment) *(.note*) }
   .bad : { *(.data*) *(.bss*) *(COMMON) }
   ASSERT(SIZEOF(.bad) == 0, "no RAM sections allowed")

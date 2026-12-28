@@ -4,7 +4,7 @@
 
 Seven more effects at the end of the FX Type list. No stock effect is replaced. The fourth FX slot, once part of this mod, is now [mod 007](../007_fourth_fx_slot/README.md).
 
-**Status:** version 2 works on the device (2026-12-27), but Shimmer pops next to Multi Comp or a vocoder. Version 3 (2026-12-28) fixes that; it is checked in the emulator, not on the device yet.
+**Status:** version 2 works on the device (2026-12-27), but Shimmer pops next to Multi Comp or a vocoder. Version 3 (2026-12-28) fixes that and works on the device.
 
 ## Use
 Turn the FX **Type** knob past Vocoder Ext.
@@ -24,7 +24,7 @@ Turn the FX **Type** knob past Vocoder Ext.
 - Presets store the effect and its knobs.
 
 ## Version 3
-- **Pops in heavy stacks:** Shimmer looks for the best place of its octave voices about 107 times per second, and did each search in one block: 35,000 instructions on top of the rest. With Shimmer, Multi Comp, Tremolo and SuperUnison that made 113,000 in one block, and the chip was late. A Multi Comp or vocoder in a slot that is switched off is calculated all the same, so it popped then too. The search is now spread over 17 blocks. The same stack needs at most 80,000, less than the stock firmware's heaviest set (84,000). Shimmer sounds the same.
+- **Pops in heavy stacks:** Shimmer looks for the best place of its octave voices about 107 times per second, and did each search in one block: 35,000 instructions on top of the rest. With Shimmer, Multi Comp, Tremolo and SuperUnison that made 113,000 in one block, and the chip was late. A Multi Comp or vocoder in a slot that is switched off is calculated all the same, so it popped then too. The search is now spread over 17 blocks. The same stack needs at most 80,000, less than the stock firmware's heaviest set (97,000). Shimmer sounds the same.
 - **Reverse** goes up to 0.74 s per piece instead of 0.26 s, and the time shown is now that from one turn to the next. Presets with Reverse from before sound longer; turn Time down.
 - After a preset is loaded, Reverse is silent for one piece: it has nothing to play yet.
 - **Cloud** no longer gets 5 dB quieter when Scatter is turned up.
@@ -42,7 +42,7 @@ Turn the FX **Type** knob past Vocoder Ext.
 - The package builder changes this image only with `--allow-fx-chip`.
 
 ## Limits
-- **The FX chip is full.** Together with the [fourth FX slot](../007_fourth_fx_slot/README.md), 96 bytes of its 128 KB are left (over 99.9 % used), so there is no room for additional effects: a new one would have to replace another. Without the fourth slot 800 bytes are left, which is still too little for most effects. This is safe: the chip only reads this storage while it runs, and the build stops if something does not fit.
+- **The FX chip is full.** Together with the [fourth FX slot](../007_fourth_fx_slot/README.md), 32 bytes of its 128 KB are left (over 99.9 % used), so there is no room for additional effects: a new one would have to replace another. Without the fourth slot 800 bytes are left, which is still too little for most effects. This is safe: the chip only reads this storage while it runs, and the build stops if something does not fit.
 - **Official firmware and MiniFreak V** show and play Bit Crusher instead. Moving the FX type in MiniFreak V replaces the effect.
 - Shimmer's Time is the time until the tail is 60 dB down, measured with Shimmer at 0. More Shimmer makes the tail shorter.
 - Turning the Type knob while a note sounds can click, as with the stock effects.
@@ -72,9 +72,9 @@ Turn the FX **Type** knob past Vocoder Ext.
 | CM4 `0x08166a2c` | ignores a type that MiniFreak V sends back rounded |
 | CM4 `0x0817e36a`, `0x08177578`, `0x08173848` and others | names and icons on the pages and in the pop-up |
 | CM4 `0x0812267c` | the heap ends 336 bytes earlier, room for the knob memory |
-| CM4 `0x081bb19c`-`0x081bbb63` | appended: [ui.c](ui.c) |
+| CM4 `0x081bb19c`-`0x081bbb6b` | appended: [ui.c](ui.c) |
 
-To add or remove an effect, edit [effects.py](effects.py) and run [build.py](build.py). 800 bytes are left in the FX image, 96 together with mod 007. build.py makes three patch files: this mod, mod 007, and `with_007.json` for both together; `build_mnf.py` picks the right one.
+To add or remove an effect, edit [effects.py](effects.py) and run [build.py](build.py). 800 bytes are left in the FX image, 32 together with mod 007. A new effect also needs its `load` there. build.py makes three patch files: this mod, mod 007, and `with_007.json` for both together; `build_mnf.py` picks the right one.
 
 ```bash
 python mods/006_custom_fx/build.py <official-5.0.1-package>

@@ -61,6 +61,8 @@ typedef struct { // the first 36 bytes are laid out like a slot of the firmware
   uint8_t x3[4];
   volatile uint16_t sign, type;
   uint8_t now, loud; // now: type + 1, 0 = none. loud: it is being heard
+  volatile uint8_t late; // blocks since the main loop last ran
+  uint8_t out;           // too much for the chip: silent until something changes
 } Slot4;
 _Static_assert(sizeof(void *) != 4 || (offsetof(Slot4, changed) == 0x10 && offsetof(Slot4, unit) == 0x1c), "layout");
 
@@ -72,6 +74,7 @@ _Static_assert(sizeof(void *) != 4 || 0x20020000u - sizeof(Fx) >= 0x20019a00u + 
 #define FW_OUTPUT ((void (*)(void *, float *const *, float *const *))0x08010d55u) // volume and limiter
 #define FW_UNITS ((Unit *const *)0x2000f114u)                                  // [type * 3 + slot]
 #define FW_MESSAGE 0x08009959u
+#define FW_LOOP 0x08017c69u
 
 static void use(Slot4 *d, Unit *u, uint32_t now) {
   Fx *o = OWN;
@@ -89,16 +92,25 @@ __attribute__((used)) uint32_t fx_message(void *o, uint32_t id, uint32_t v) {
   Slot4 *d = S4;
   for (uint32_t i = 0; i < 6; i++) {
     if (to[i] != id) continue;
-    if (i < 2) (&d->sign)[i] = (uint16_t)v;
+    if (i < 2) (&d->sign)[i] = (uint16_t)v, d->out = 0;
     else d->knob[i - 2] = (uint16_t)v, d->changed[i - 2] = 1;
   }
   return ((uint32_t(*)(void *, uint32_t, uint32_t))FW_MESSAGE)(o, id, v);
 }
 
+// The main loop, called over and over. It is the only place where the chip reads its messages,
+// and it runs in the time the sound leaves over. Without any the chip would never learn that
+// an effect was switched off or a preset loaded, and stay late until the power goes off.
+// So slot 4 gives way when the loop has not run for 32 blocks (11 ms).
+__attribute__((used)) void fx_loop(void) {
+  S4->late = 0;
+  ((void (*)(void))FW_LOOP)();
+}
+
 // Replaces the call of FW_OUTPUT
 __attribute__((used)) void fx_slot4(void *m, float *const *in, float *const *out) {
   Slot4 *d = S4;
-  uint32_t want = d->sign >> 4 == (SIGN << 1 | 1) && d->type >> 9 == SIGN_TYPE ? (d->type >> 4 & 31) + 1u : 0;
+  uint32_t want = d->sign >> 4 == (SIGN << 1 | 1) && d->type >> 9 == SIGN_TYPE && !d->out ? (d->type >> 4 & 31) + 1u : 0;
   uint32_t settled = want == d->now;
   if (!settled && !d->loud) {
     Unit *u = 0;
@@ -127,6 +139,7 @@ __attribute__((used)) void fx_slot4(void *m, float *const *in, float *const *out
       for (uint32_t c = 0; c < 2; c++) in[c][i] += (b[c][i] - in[c][i]) * g;
     }
     d->loud = (uint8_t)on;
+    if (++d->late > 32) d->out = 1;
   }
   FW_OUTPUT(m, in, out);
 }
@@ -137,6 +150,7 @@ __attribute__((used)) void fx_slot4(void *m, float *const *in, float *const *out
 __attribute__((section(".entry"), used)) void fx_select(uint8_t *mgr, uint32_t slot, uint32_t type, uint8_t *pending) {
 #if SLOT4
   Slot4 *d = S4;
+  d->out = 0;
   if (d->now && d->unit == FW_UNITS[type * 3 + slot]) d->loud = 0, use(d, 0, 0); // give it back, find another
 #endif
   FW_SELECT(mgr, slot, type, pending);

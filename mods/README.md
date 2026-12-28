@@ -23,10 +23,10 @@ The original 5.0.1 CM4 image ends at `0x081b9ce0`. The appended code must stay b
 | `0x081ba9c0`–`0x081bafff` | reserved for 003 | | room to grow |
 | `0x081bb000`–`0x081bb06f` | free | 112 bytes | was 004 until 2026-12-28 |
 | `0x081bb070`–`0x081bb19b` | 005_fast_lfos | 300 bytes | works on the device |
-| `0x081bb19c`–`0x081bc1ff` | 006_custom_fx, 007_fourth_fx_slot | 2512 bytes, 2248 bytes, both 4092 | one place for both, see below; works on the device, 006 v3 (2026-12-28) not tested there yet |
+| `0x081bb19c`–`0x081bc1ff` | 006_custom_fx, 007_fourth_fx_slot | 2512 bytes, 2516 bytes, both 4076 | one place for both, see below; works on the device, 007 v2 (2026-12-28) not tested there yet |
 | `0x081bc200`–`0x081bc3ff` | 004_analog_filter_types | 128 bytes | works on the device |
 | `0x081bc400`–`0x081bc7ff` | 009_fx_order | 944 bytes | works on the device |
-| `0x081bc800`–`0x081bc9ff` | free | 512 bytes | was 010 until 2026-12-28 |
+| `0x081bc800`–`0x081bc9ff` | 006 and 007 together | 276 bytes | what does not fit into their slot; was 010 until 2026-12-28 |
 | `0x081bca00`–`0x081bcbff` | 011_saved_values | 476 bytes | works on the device |
 | `0x081bcc00`–`0x081bcdff` | 012_transpose | 368 bytes | works on the device |
 | `0x081bce00`–`0x081bd0ff` | 008_keep_sequence | 768 bytes | works on the device |
@@ -68,7 +68,7 @@ The CM7 image ends at `0x08080d48`. Appended there: 003 with 46348 bytes, `0x080
 
 Synth parameters that the firmware saves but does not use: 015 has 7, 8, 9 and 17. 18 and 19 are free.
 
-The FX image ends at `0x0801dee0`. Appended there: 006 with 7680 bytes, 007 with 832, or both with 8384 (`0x0801dee0`–`0x0801ff9f`; 96 bytes are left). Its length must stay a multiple of 32. The tool changes this image only with `--allow-fx-chip`.
+The FX image ends at `0x0801dee0`. Appended there: 006 with 7680 bytes, 007 with 896, or both with 8448 (`0x0801dee0`–`0x0801ffdf`; 32 bytes are left). Its length must stay a multiple of 32. The tool changes this image only with `--allow-fx-chip`.
 
 ## Tested builds
 All for firmware 5.0.1.2787. "The device" is a MiniFreak 37; nothing here was tested on a MiniFreak 49. SHA-256 of the built `.mnf` (the build is deterministic, so your build must give the same hash).
@@ -87,7 +87,8 @@ All for firmware 5.0.1.2787. "The device" is a MiniFreak 37; nothing here was te
 | 001 to 015 | `34837aa64df592392d8b14919e424a249537b047f1ecc4c939ee44e51ea9e733` | with the envelope shapes, works on the device (2026-12-28) |
 | 001 to 015 | `01d99b4777b071c6ef87c9461e9f8532ba2ce1ab9c4c33319ae3f5d155e2a872` | with 008 v4 and 010 v2, works on the device (2026-12-28) |
 | 001 to 015 | `f444df7d292a04ae3b624807a7179cade5947c2de05f8f166cb56e29c6c190d8` | with 010 v3, works on the device (2026-12-28); pops with Shimmer next to Multi Comp or a vocoder |
-| 001 to 015 | `0222cf945fc439966d9c30fcad50d2b0a0c8c5441079cc199a7e79e2d71cdd3b` | with 006 v3, not tested on the device yet |
+| 001 to 015 | `0222cf945fc439966d9c30fcad50d2b0a0c8c5441079cc199a7e79e2d71cdd3b` | with 006 v3: works on the device (2026-12-28), but **too heavy a set with slot 4 locks up the FX chip until the power goes off**, see [007](007_fourth_fx_slot/README.md) |
+| 001 to 015 | `4a64fba5030deceed9fdac81ccb767c5a136b026ef6b41d31618766acbcb090c` | with 007 v2, which prevents that; not tested on the device yet |
 
 The [web patcher](../docs/index.html) builds any combination and gives the same bytes as `build_mnf.py`. After a change to a mod:
 

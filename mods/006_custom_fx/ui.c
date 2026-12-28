@@ -12,7 +12,7 @@
 // "Position": 0-12 the stock type, 13 and up the added effects.
 #include "../007_fourth_fx_slot/slot4.h"
 #include <stdint.h>
-#include "tables_ui.h" // N, SLOT4, HOST, place[], values[], starts[], labels[], shows[], order[]; see build.py
+#include "tables_ui.h" // N, SLOT4, HOST, LIMIT, loads[], place[], values[], starts[], labels[], shows[], order[]; see build.py
 
 typedef struct Params Params;
 typedef struct { void *a, *b; void (*set)(Params *, uint32_t, int32_t); int32_t (*get)(Params *, uint32_t); } ParamsClass;
@@ -25,9 +25,15 @@ struct Params { const ParamsClass *c; };
 #define FW_RESTORING (*(volatile uint8_t *)0x100122d2u)
 #define FW_FLAGS (*(volatile uint32_t *)0x10001100u)
 #define UI 0x10010834u
+#define FW_POPUP ((void (*)(uint32_t, const char *, int))0x0817dfe5u)
 #define STR2(x) #x
 #define STR(x) STR2(x)
 #define USED __attribute__((used))
+#if N && SLOT4
+#define EXTRA __attribute__((section(".extra"), noinline)) // see ui.ld
+#else
+#define EXTRA
+#endif
 
 typedef struct {
   int16_t knob[3][N][3];   // slots 1-3: the added effects
@@ -93,8 +99,19 @@ static void four_type(uint32_t p) { // with the knobs it had
   FW_RESTORING = 0;
   FW_FLAGS &= ~8u;
 }
+// More than the FX chip can calculate? p = the type for this slot. The chip calculates slots 1
+// to 3 even when they are off. Three effects alone always fit.
+EXTRA static int heavy(uint32_t p, uint32_t slot) {
+  if (slot != 3 && !four_get(0)) return 0;
+  uint32_t n = loads[p];
+  for (uint32_t s = 0; s < 4; s++)
+    if (s != slot) n += loads[s == 3 ? four_position() : slot_position(s)];
+  return n > LIMIT;
+}
+static void too_heavy(void) { FW_POPUP(UI, " FX chip: \nat its limit", 1); }
 static void four_set(uint32_t k, int32_t v) {
   if (k > 5) return;
+  if (!k && v > 16383 && heavy(four_position(), 3)) { too_heavy(); return; }
   MEM->writing = 1;
   if (!four_valid()) set_raw(6, SIGN << 4 | 4), four_type(0);
   if (k == 0) set_raw(6, (int32_t)(SIGN << 4 | (uint32_t)(v > 16383) << 3 | 4));
@@ -211,7 +228,7 @@ USED int listen(uint8_t *obj, const int16_t *msg) {
 }
 
 // Slots besides this one that use the effect. The vocoders are one unit.
-static uint32_t users(uint32_t p, uint32_t slot) {
+EXTRA static uint32_t users(uint32_t p, uint32_t slot) {
   uint32_t n = 0;
   for (uint32_t s = 0; s < 3 + SLOT4; s++) {
 #if SLOT4
@@ -227,7 +244,10 @@ static uint32_t users(uint32_t p, uint32_t slot) {
 }
 // Some stock effects exist only once and the firmware offers them to one slot at a time;
 // the others exist three times. The vocoders make no sense behind the other slots.
-static int taken(uint32_t p, uint32_t now, uint32_t slot) {
+EXTRA static int taken(uint32_t p, uint32_t now, uint32_t slot) {
+#if SLOT4
+  if (loads[p] > loads[now] && heavy(p, slot)) return 2; // a lighter one than now is always fine
+#endif
   if (p > 12) return 0;
   if (slot == 3 && p > 10) return 1;
   if (p > 10 && now > 10 && now < 13) return 0; // from one vocoder to the other
@@ -240,15 +260,18 @@ USED void turn_type(int delta) {
   uint32_t old = position(window_get(WINDOW, slot * 9 + 1)), me = MEM->shown && slot == 2 ? 3 : slot;
   int i = 0, last = 12 + N;
   while (i < last && order[i] != old) i++;
-  int from = i;
+  int from = i, t, why = 0;
   do { // like the firmware: the whole step again if that one is taken
     i += delta;
     if (i < 0 || i > last) { // if the end is taken: the nearest free one
       i = i < 0 ? 0 : last;
-      while (i != from && taken(order[i], old, me)) i += i < from ? 1 : -1;
+      while (i != from && (t = taken(order[i], old, me))) why |= t, i += i < from ? 1 : -1;
       break;
     }
-  } while (taken(order[i], old, me));
+  } while ((t = taken(order[i], old, me)) && (why |= t));
+#if SLOT4
+  if (i == from && why & 2) { too_heavy(); return; }
+#endif
   window_set(WINDOW, slot * 9 + 1, type_value(order[i]));
 }
 
