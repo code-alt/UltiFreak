@@ -18,8 +18,8 @@
     {
       "title": "Playing and editing",
       "mods": [
-        {"folder": "008_keep_sequence", "title": "Keep Sequence", "use": "Push the Preset knob in and turn it", "text": "Goes to the next sound but keeps the sequence and the tempo.", "untested": true},
-        {"folder": "010_compare", "title": "Compare", "use": "Shift + click Preset", "text": "Switches between the stored and the edited sound. The stored one is locked, so your edits are safe.", "untested": true},
+        {"folder": "008_keep_sequence", "title": "Keep Sequence", "use": "Push the Preset knob in and turn it", "text": "Goes to the next sound but keeps the sequence and the tempo."},
+        {"folder": "010_compare", "title": "Compare", "use": "Shift + click Preset", "text": "Switches between the stored and the edited sound. The stored one is locked, so your edits are safe. Macros still work.", "untested": true},
         {"folder": "009_fx_order", "title": "FX Order", "use": "Hold the FX slot button, turn FX Type", "text": "Moves the effect to another slot, together with its modulation."},
         {"folder": "011_saved_values", "title": "Saved Values", "use": "Turn a knob", "text": "An \"=\" appears when the knob is back at the stored value."},
         {"folder": "012_transpose", "title": "Transpose", "use": "Shift + Octave", "text": "Transposes the keyboard by a semitone. Both Octave buttons together reset it."},
@@ -36,6 +36,6 @@
     }
   ],
   "builds": [
-    {"mods": "all", "sha256": "01d99b4777b071c6ef87c9461e9f8532ba2ce1ab9c4c33319ae3f5d155e2a872"}
+    {"mods": "all", "sha256": "f444df7d292a04ae3b624807a7179cade5947c2de05f8f166cb56e29c6c190d8"}
   ]
 }

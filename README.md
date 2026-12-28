@@ -30,9 +30,9 @@ Built on **[modfreak](https://github.com/durchgemacht/modfreak) by [durchgemacht
 | Mod | What it does | Status |
 |---|---|---|
 | [002 midi channel shortcut](mods/002_midi_channel_shortcut/README.md) | **Shift + seq step 1–16** sets the MIDI output channel 1–16, shows it in a short pop-up and saves it (survives a power cycle). The normal step action of that touch is skipped. | tested on the device |
-| [008 keep sequence](mods/008_keep_sequence/README.md) | **Push the Preset knob in and turn it:** the next sound, but the same sequence and tempo. | works on the device; the fix for the Push Turn Keeps setting (v4) only checked in the emulator so far |
+| [008 keep sequence](mods/008_keep_sequence/README.md) | **Push the Preset knob in and turn it:** the next sound, but the same sequence and tempo. | works on the device |
 | [009 fx order](mods/009_fx_order/README.md) | **Hold the FX slot button + turn FX Type:** moves the effect to another slot, with its modulation. | works on the device |
-| [010 compare](mods/010_compare/README.md) | **Shift + click Preset:** switches between the stored and the edited sound. The stored one is locked, so edits cannot get lost. | works on the device; the lock (v2) only checked in the emulator so far |
+| [010 compare](mods/010_compare/README.md) | **Shift + click Preset:** switches between the stored and the edited sound. The stored one is locked, so edits cannot get lost; macros still work. | works on the device; macros and Play while locked (v3) only checked in the emulator so far |
 | [011 saved values](mods/011_saved_values/README.md) | A turned knob shows "= 51.4" when it is back at the stored value. | works on the device |
 | [012 transpose](mods/012_transpose/README.md) | **Shift + Octave:** transposes the keyboard by a semitone. | works on the device |
 

@@ -29,11 +29,11 @@ The original 5.0.1 CM4 image ends at `0x081b9ce0`. The appended code must stay b
 | `0x081bc800`–`0x081bc9ff` | free | 512 bytes | was 010 until 2026-12-28 |
 | `0x081bca00`–`0x081bcbff` | 011_saved_values | 476 bytes | works on the device |
 | `0x081bcc00`–`0x081bcdff` | 012_transpose | 368 bytes | works on the device |
-| `0x081bce00`–`0x081bd0ff` | 008_keep_sequence | 768 bytes | v3 works on the device, v4 (2026-12-28) not tested there yet |
+| `0x081bce00`–`0x081bd0ff` | 008_keep_sequence | 768 bytes | works on the device |
 | `0x081bd100`–`0x081be4ff` | 013_light_show | 3704 bytes | works on the device |
 | `0x081be500`–`0x081bf0ff` | 014_mod_menu | 2732 bytes | works on the device |
 | `0x081bf100`–`0x081bf4ff` | 015_envelope_shapes | 800 bytes | works on the device |
-| `0x081bf500`–`0x081bf8ff` | 010_compare | 900 bytes | v1 works on the device, v2 with the lock (2026-12-28) not tested there yet |
+| `0x081bf500`–`0x081bf8ff` | 010_compare | 956 bytes | v2 works on the device, v3 (2026-12-28) not tested there yet |
 | `0x081bf900`– | free | | next mod with appended code starts here (address and size multiples of 4) |
 
 **014** holds the settings of the other mods and a guide to them. It recognises a mod by one changed word (`place` and `original` in its [mod.c](014_mod_menu/mod.c)). A new mod with something to press gets a page there; if a listed mod no longer changes that word, pick another one.
@@ -85,7 +85,8 @@ All for firmware 5.0.1.2787. "The device" is a MiniFreak 37; nothing here was te
 | 001 to 013 | `26ad6f1791e3fa9c00efe0abc9b159e25e225f9212c8bcf07826f1625752f8a8` | the same with the light show's settings, not tested on the device yet |
 | 001 to 014 | `5bec494da2be324c4f9cdc32481fbb449940765f0a0bbd80c62615ba8637f805` | with settings and guide in the Utility menu, not tested on the device yet |
 | 001 to 015 | `34837aa64df592392d8b14919e424a249537b047f1ecc4c939ee44e51ea9e733` | with the envelope shapes, works on the device (2026-12-28) |
-| 001 to 015 | `01d99b4777b071c6ef87c9461e9f8532ba2ce1ab9c4c33319ae3f5d155e2a872` | with 008 v4 and 010 v2, not tested on the device yet |
+| 001 to 015 | `01d99b4777b071c6ef87c9461e9f8532ba2ce1ab9c4c33319ae3f5d155e2a872` | with 008 v4 and 010 v2, works on the device (2026-12-28) |
+| 001 to 015 | `f444df7d292a04ae3b624807a7179cade5947c2de05f8f166cb56e29c6c190d8` | with 010 v3, not tested on the device yet |
 
 The [web patcher](../docs/index.html) builds any combination and gives the same bytes as `build_mnf.py`. After a change to a mod:
 

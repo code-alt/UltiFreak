@@ -17,7 +17,7 @@ struct Params { const ParamsClass *c; };
 #define NOW WORD(0x10013978) // milliseconds
 
 // Buttons, by control number
-enum { PRESET_KNOB = 22, PRESET = 30, SHIFT = 39, FX_SLOT = 46, SEQ = 72 };
+enum { PRESET_KNOB = 22, PRESET = 30, SHIFT = 39, FX_SLOT = 46 };
 #define VALUE(control) (*(volatile int16_t *)(0x10007dfc + 0x60c + 2 * (control))) // of a knob: the last steps
 #define HELD(control) (VALUE(control) != 0)
 typedef struct { uint16_t control; uint8_t pressed; } Button;

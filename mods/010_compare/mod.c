@@ -4,7 +4,7 @@
 // sound is loaded, the panel does not change anything: edits would be lost with the next click.
 #include "cm4.h"
 
-enum { OCTAVE_DOWN = 40, OCTAVE_UP, HOLD, PLAY = 78, STOP, STRIP_LEFT = 118, STRIP_RIGHT };
+enum { OCTAVE_DOWN = 40, OCTAVE_UP, HOLD, PLAY = 73, STRIPS_SEQ = 77, STRIPS_MACROS, STRIPS_WHEELS, STRIP_LEFT = 118, STRIP_RIGHT };
 #define SEQUENCER 0x2000000u // page; there Hold writes a step
 
 static int comparing(void) { // the stored sound is on, and the edited one is still the last snapshot
@@ -56,12 +56,15 @@ USED void button(uint32_t o, const Button *b) {
 }
 
 // ---- the lock. Everything on the panel comes in through five functions: knob, press, release, touch, turn.
-// What only plays goes on: Octave, Hold, Play, Stop, the strips as wheels, and choosing another sound.
+// What only plays goes on: Octave, Hold, Play, the strips as wheels and macros, and choosing another sound.
+// A moved macro does change the stored sound, but only until the next Shift + click.
 static int plays(uint32_t control) {
   switch (control) {
-    case PRESET_KNOB: case PRESET: case SHIFT: case OCTAVE_DOWN: case OCTAVE_UP: case PLAY: case STOP: return 1;
+    case PRESET_KNOB: case PRESET: case SHIFT: case OCTAVE_DOWN: case OCTAVE_UP: case STRIPS_SEQ: case STRIPS_WHEELS: return 1;
+    case STRIPS_MACROS: return !HELD(SHIFT); // with Shift: the macro editor
+    case PLAY: return PANEL->c->get(PANEL, 13) != 16384; // Rec is waiting: Play would start to record
     case HOLD: return !(WORD(0x1000bf40) & SEQUENCER);
-    case STRIP_LEFT: case STRIP_RIGHT: return PANEL->c->get(PANEL, 17) * 3 + 1 < 32768; // 0 wheels, 1 macros, 2 sequencer
+    case STRIP_LEFT: case STRIP_RIGHT: return PANEL->c->get(PANEL, 17) * 3 + 1 < 65536; // 0 wheels, 1 macros, 2 sequencer
   }
   return 0;
 }

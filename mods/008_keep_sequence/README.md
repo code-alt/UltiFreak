@@ -4,7 +4,7 @@
 
 Try other sounds under a running sequence.
 
-**Status:** v3 works on the device (2026-12-28). v4 only corrects two settings; it is checked in the emulator with the original CM4 code, not on the device yet. v1 and v2 used "hold Seq + turn" and did not work reliably on the device.
+**Status: works on the device** (2026-12-28). Also checked in the emulator with the original CM4 code. v1 and v2 used "hold Seq + turn" and did not work reliably on the device.
 
 ## Use
 **Push the Preset knob in and turn it.** Each step loads the next sound at once, but the sequence and the tempo stay. When you let go, a pop-up says "Seq + Tempo / Kept".
