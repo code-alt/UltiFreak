@@ -1,0 +1,48 @@
+{
+  "name": "Transpose: Shift + Octave moves the keyboard by a semitone",
+  "base_version": "5.0.1.2787",
+  "patches": [
+    {
+      "image": "main_CM4",
+      "address": "0x081226ac",
+      "old": "hex:00 00 02 10",
+      "new": "hex:{word 0x1001fbb0}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x081237bc",
+      "old": "hex:f0 3e 01 10",
+      "new": "hex:{word 0x1001deb0}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x0818d320",
+      "old": "hex:f0 b5 0b 78",
+      "new": "hex:{b.w 0x081bcc00}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x08164eca",
+      "old": "hex:19 f0 8b f8",
+      "new": "hex:{bl 0x081bcc50}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x08134520",
+      "old": "hex:30 34 61 b2",
+      "new": "hex:{bl 0x081bcc20}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x08144ab2",
+      "old": "hex:30 35 6d b2",
+      "new": "hex:{bl 0x081bcc38}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x081bcc00",
+      "append": true,
+      "new": "hex:07 b5 08 46 00 f0 4d f8 00 b1 07 bd bd e8 07 40 f0 b5 0b 78 df f8 04 c0 60 47 00 00 25 d3 18 08 08 b4 04 4b 1b 68 93 f9 00 30 30 34 1c 44 61 b2 08 bc 70 47 58 cd 1b 08 08 b4 04 4b 1b 68 93 f9 00 30 30 35 1d 44 6d b2 08 bc 70 47 58 cd 1b 08 10 b5 8a b0 4f f0 20 33 00 93 00 23 ec 46 00 bf cc 5c 0c eb 03 0e 2c b1 0a 2c 03 d0 8e f8 04 40 01 33 f5 e7 4f f0 20 34 ce f8 04 40 11 f8 03 e0 0c eb 03 04 be f1 00 0f 03 f1 01 03 84 f8 08 e0 f4 d1 4d f6 e5 73 69 46 c0 f6 17 03 98 47 0a b0 10 bd 70 b5 86 b0 00 78 a0 f1 32 01 11 f1 04 0f 01 d2 00 24 4d e0 4d f6 ee 51 30 28 c1 f2 01 01 02 d3 00 24 0c 70 44 e0 91 f9 00 20 2f 28 4f f0 ff 30 08 bf 01 20 00 eb 02 0e 70 46 1e f1 0c 0f d8 bf 6f f0 0b 00 4c f6 5c 53 0c 28 a8 bf 0c 20 08 70 c0 f6 1b 03 0d f1 04 0c 74 cb 61 46 74 c1 1a 78 00 28 48 bf 40 42 be f1 00 0f 0a 70 08 d0 4f f0 2b 02 0c f1 0e 01 48 bf 2d 22 8d f8 11 20 01 e0 0c f1 0d 01 0a 28 22 bf 31 22 01 f8 01 2b 0a 38 30 30 08 70 00 20 48 70 40 f6 34 00 4d f6 e5 73 c1 f2 01 00 01 a9 c0 f6 17 03 01 22 01 24 98 47 20 46 06 b0 70 bd ee dd 01 10 20 53 65 6d 69 20 74 6f 6e 65 73 20 0a 2b 31 32 00 d4 d4 d4"
+    }
+  ]
+}

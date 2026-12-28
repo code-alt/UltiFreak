@@ -1,0 +1,54 @@
+{
+  "name": "Saved values: a knob shows when it is back at the stored value",
+  "base_version": "5.0.1.2787",
+  "patches": [
+    {
+      "image": "main_CM4",
+      "address": "0x081226ac",
+      "old": "hex:00 00 02 10",
+      "new": "hex:{word 0x1001fbb0}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x081237bc",
+      "old": "hex:f0 3e 01 10",
+      "new": "hex:{word 0x1001deb0}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x08142646",
+      "old": "hex:ff f7 1b fd",
+      "new": "hex:{bl 0x081bca20}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x081425b6",
+      "old": "hex:ff f7 63 fd",
+      "new": "hex:{bl 0x081bca20}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x08142436",
+      "old": "hex:ff f7 23 fe",
+      "new": "hex:{bl 0x081bca72}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x08142386",
+      "old": "hex:ff f7 7b fe",
+      "new": "hex:{bl 0x081bca20}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x0817a334",
+      "old": "hex:10 b5 0e 4b",
+      "new": "hex:{b.w 0x081bca00}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x081bca00",
+      "append": true,
+      "new": "hex:07 b5 01 a8 71 46 00 f0 47 f8 bd e8 07 40 10 b5 01 4b 02 4c 20 47 00 00 04 24 01 10 39 a3 17 08 b0 b5 42 f2 81 03 4d f6 a8 55 c0 f6 14 03 0c 46 c1 f2 01 05 98 47 60 88 4a f6 78 01 28 80 01 20 4f f6 08 62 68 80 00 20 c1 f2 00 01 cf f6 ff 72 31 f8 10 30 05 eb 40 04 01 30 fc 28 a3 52 f7 d1 00 20 00 21 05 eb 81 02 01 31 08 29 50 60 f9 d1 b0 bd 10 b5 42 f2 81 03 c0 f6 14 03 0c 46 98 47 4d f6 a8 51 c1 f2 01 01 60 88 0a 88 80 1a b0 fa 80 f0 40 09 48 80 10 bd f0 b5 81 b0 40 f6 a0 66 4c f6 63 02 c1 f2 01 06 cf f2 e8 72 8f 18 06 f1 44 01 b7 f5 9f 6f 38 bf 06 f1 46 01 0d 88 04 46 00 f0 74 f8 c0 05 01 d4 01 b0 f0 bd 4d f6 aa 50 c1 f2 01 00 02 88 b7 f5 9f 6f 4f f0 e0 01 38 bf 1c 21 00 2a f0 d0 a9 42 ee d9 f9 08 9e 29 1a d8 31 68 b9 b1 4d f6 2c 02 c0 f6 1a 02 31 68 12 68 91 42 0f d0 31 68 69 b1 49 68 09 78 51 b1 12 2d 08 d3 17 2d d8 d8 4c f6 d6 31 c0 f6 1b 01 29 44 11 f8 12 5c e0 35 4a f6 78 01 c1 f2 00 01 4f f6 06 63 31 f9 15 20 00 eb 45 01 cf f6 ff 73 cb 5e 69 09 d3 1a 82 1c 61 3b 05 f0 1f 07 01 26 13 f1 c2 0f 52 f8 21 30 06 fa 07 f7 04 d8 43 ea 07 00 42 f8 21 00 b0 e7 3b 42 ae d0 21 68 01 39 13 29 aa d8 4d f6 ce 51 3d 22 c1 f2 01 01 80 f8 22 20 20 22 01 f8 01 2c 22 68 42 b1 00 22 63 68 9b 5c 8b 54 23 68 01 32 9a 42 f8 d3 11 44 00 22 0a 70 21 68 22 30 60 60 88 1c 20 60 8d e7 4a f2 f6 70 c1 f2 00 00 01 88 4a f2 11 53 01 f0 0e 00 06 28 4a f2 11 50 01 f4 7c 42 38 bf 88 b2 b2 f5 24 4f 18 bf 18 46 70 47 06 07 0f 10 18 19"
+    }
+  ]
+}

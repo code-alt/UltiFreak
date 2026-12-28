@@ -1,0 +1,36 @@
+{
+  "name": "Compare: Shift + click on the Preset knob",
+  "base_version": "5.0.1.2787",
+  "patches": [
+    {
+      "image": "main_CM4",
+      "address": "0x081226ac",
+      "old": "hex:00 00 02 10",
+      "new": "hex:{word 0x1001fbb0}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x081237bc",
+      "old": "hex:f0 3e 01 10",
+      "new": "hex:{word 0x1001deb0}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x08144464",
+      "old": "hex:4a f0 4c ff",
+      "new": "hex:{bl 0x081bc83e}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x0814264e",
+      "old": "hex:88 f8 04 30",
+      "new": "hex:{bl 0x081bc800}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x081bc800",
+      "append": true,
+      "new": "hex:88 f8 04 30 08 b5 00 f0 02 f8 02 2c 08 bd 10 b5 4d f6 ea 54 c1 f2 01 04 20 78 68 b1 4c f6 73 11 40 f6 34 00 4d f6 e5 73 c0 f6 1b 01 c1 f2 01 00 c0 f6 17 03 01 22 98 47 00 20 20 70 10 bd 2d e9 f0 4f 83 b0 0a 88 1e 2a 33 d1 8a 78 4d f6 e8 57 c1 f2 01 07 52 b1 48 f2 56 42 c1 f2 00 02 12 88 00 2a 18 bf 01 22 3a 70 20 d1 22 e0 3a 78 02 b3 4b f6 58 74 c1 f2 00 04 20 79 4f f2 e8 49 c1 f2 00 09 00 21 39 70 e0 b1 42 f2 81 00 e1 88 c0 f6 14 00 00 f5 0c 75 20 46 1e 22 01 23 01 26 a8 47 99 f8 00 00 e1 88 78 70 b9 80 be 70 03 b0 bd e8 f0 8f 4f f2 01 32 c0 f6 18 02 03 b0 bd e8 f0 4f 10 47 99 f8 00 00 40 f6 34 05 4d f6 e5 7c c1 f2 01 05 c0 f6 17 0c c0 b3 79 78 81 42 35 d1 b9 88 e2 88 91 42 31 d1 4f f4 56 62 4f f2 b0 23 10 fb 02 42 cf f6 ff 73 d2 5a 8a 42 26 d1 a0 f1 01 08 40 f2 00 10 42 f2 81 06 4f f0 00 0a ad f8 0a 10 c1 f2 00 00 02 a9 6a 46 c0 f6 14 06 ad f8 08 a0 e3 46 b0 47 06 f5 4e 72 20 46 41 46 90 47 01 20 4c f6 85 11 20 71 c0 f6 1b 01 28 46 01 22 89 f8 00 80 87 f8 01 a0 d8 47 b0 e7 4c f6 5e 11 c0 f6 1b 01 28 46 01 22 03 b0 bd e8 f0 4f 60 47 20 20 43 6f 6d 70 61 72 65 20 20 0a 4e 6f 20 65 64 69 74 73 00 20 20 43 6f 6d 70 61 72 65 20 20 0a 53 61 76 65 64 00 20 20 43 6f 6d 70 61 72 65 20 20 0a 45 64 69 74 65 64 00"
+    }
+  ]
+}

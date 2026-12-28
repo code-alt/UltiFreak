@@ -1,0 +1,217 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniFreak emulator</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#d9d7d2;--case:#f4f2ed;--ink:#22252a;--dim:#5f636a;--line:#cfccc5;--knob:#2b2e34;--hot:#c8431a;--glow:#ff7a45;--screen:#0c1014;--lit:#dff1ff;--key:#fffdf9;--focus:#1c5fd1}
+@media (prefers-color-scheme:dark){:root{--bg:#131518;--case:#1f2227;--ink:#e9e7e2;--dim:#a3a7ae;--line:#363a41;--knob:#0f1113;--hot:#ff8250;--key:#d9d7d2;--focus:#8ab4ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
+h1{font-size:18px;font-weight:600;margin:0 auto 0 0}
+h2{font-size:13px;font-weight:600;margin:0 0 10px;color:var(--dim)}
+label.f{display:flex;gap:6px;align-items:center;color:var(--dim);font-size:13px;min-width:0}
+select,button,input[type=file]::file-selector-button{font:inherit;color:var(--ink);background:var(--case);border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-height:34px}
+select{max-width:230px;min-width:0}
+button{cursor:pointer}button:hover,select:hover{border-color:var(--dim)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.panel{background:var(--case);border-radius:12px;padding:16px;display:grid;grid-template-columns:repeat(12,1fr);gap:20px 24px}
+section{min-width:0}
+.w3{grid-column:span 3}.w4{grid-column:span 4}.w5{grid-column:span 5}.w6{grid-column:span 6}.w7{grid-column:span 7}.w12{grid-column:1/-1}
+#screen{background:var(--screen);color:var(--lit);border-radius:8px;height:132px;padding:12px 14px;position:relative;overflow:hidden}
+#screen b{display:block;font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screen span{color:#9fb4c4}
+#scope{position:absolute;left:0;bottom:0;width:100%;height:66px}
+.voices{display:flex;gap:6px;margin-top:8px;align-items:center;color:var(--dim);font-size:13px}
+.voices i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.voices i u{display:block;height:100%;width:100%;background:var(--glow);transform-origin:left;transform:scaleX(0)}
+.type{display:flex;gap:6px;margin-bottom:12px}.type select{flex:1;max-width:none;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:12px 6px}.row[hidden]{display:none}#shapes{margin-top:12px}
+.k{width:64px;text-align:center;font-size:13px;user-select:none}
+.k .d{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;position:relative;cursor:ns-resize;touch-action:none;background:conic-gradient(from 225deg,var(--hot) calc(var(--v)*270deg),var(--line) 0 270deg,transparent 0)}
+.k .d.bi{background:conic-gradient(from 225deg,var(--line) calc(var(--a)*270deg),var(--hot) 0 calc(var(--b)*270deg),var(--line) 0 270deg,transparent 0)}
+.k .d::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--knob)}
+.k .d::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:15px;margin:-18px 0 0 -1.5px;border-radius:2px;background:#fff;transform-origin:50% 18px;transform:rotate(calc(-135deg + var(--v)*270deg))}
+.k .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k .x{color:var(--dim);font-variant-numeric:tabular-nums}
+.pick{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--dim)}.pick select{max-width:140px}
+.lights{display:flex;gap:10px;align-items:center;font-size:13px}.lights span{display:flex;gap:5px;align-items:center;color:var(--dim)}
+.lights span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--line)}
+.lights span.on{color:var(--ink)}.lights span.on::before{background:var(--glow);box-shadow:0 0 6px var(--glow)}
+#keys{position:relative;height:132px;margin-top:14px;touch-action:none;user-select:none;display:flex}
+#keys .w{flex:1;background:var(--key);border:1px solid #aaa79f;border-radius:0 0 5px 5px;color:#66625a;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:13px}
+#keys .b{position:absolute;top:0;height:62%;background:#24262b;border-radius:0 0 4px 4px;color:#cfccc5;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font-size:13px}
+#keys .on{background:var(--glow);color:#22252a}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.bar .s{margin-left:auto;color:var(--dim);font-size:13px}
+details{margin-top:14px;background:var(--case);border-radius:12px;padding:12px 16px}summary{cursor:pointer;font-weight:600}
+details p{color:var(--dim);max-width:75ch;margin:8px 0 14px}
+#cover{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent);display:grid;place-items:center;padding:20px;z-index:5}
+#cover[hidden]{display:none}#cover div{background:var(--case);border-radius:12px;padding:24px 28px;max-width:460px;text-align:center}
+#cover p{margin:0 0 16px}#start{background:var(--hot);color:#fff;border-color:transparent;font-weight:600;padding:10px 22px}
+@media (prefers-color-scheme:dark){#start{color:#1a0e08}}
+@media (max-width:900px){.w3,.w4,.w5,.w6,.w7{grid-column:span 6}}
+@media (max-width:620px){main{padding:10px}.panel{padding:12px;gap:18px}.w3,.w4,.w5,.w6,.w7{grid-column:1/-1}#keys .hint{display:none}h1{width:100%}header label.f{flex:1 1 100%}header select{flex:1;max-width:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>MiniFreak emulator</h1>
+  <label class="f">Firmware <select id="fw"></select></label>
+  <label class="f">Preset <select id="preset"></select></label>
+  <button id="prev" aria-label="Previous preset">&lsaquo;</button><button id="next" aria-label="Next preset">&rsaquo;</button>
+</header>
+<div class="panel" id="panel">
+  <section class="w4"><div id="screen" aria-live="polite"><b id="s1">MiniFreak</b><span id="s2"></span><canvas id="scope"></canvas></div>
+    <div class="voices"><span>Voices</span><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i></div></section>
+  <section class="w4"><h2>Oscillator 1</h2><div class="type"><button data-o="0" data-d="-1" aria-label="Previous type">&lsaquo;</button><select id="t0" aria-label="Oscillator 1 type"></select><button data-o="0" data-d="1" aria-label="Next type">&rsaquo;</button></div><div class="row" id="osc1"></div></section>
+  <section class="w4"><h2>Oscillator 2</h2><div class="type"><button data-o="1" data-d="-1" aria-label="Previous type">&lsaquo;</button><select id="t1" aria-label="Oscillator 2 type"></select><button data-o="1" data-d="1" aria-label="Next type">&rsaquo;</button></div><div class="row" id="osc2"></div></section>
+  <section class="w4"><h2>Filter</h2><div class="type"><button id="ftype">Type: <b id="fname">LP</b></button><div class="lights" id="lights"><span>LP</span><span>BP</span><span>HP</span></div></div><div class="row" id="vcf"></div></section>
+  <section class="w4"><h2>Envelope</h2><div class="row" id="env"></div><div class="row" id="shapes" hidden></div></section>
+  <section class="w4"><h2>Voices and glide</h2><div class="row" id="play"></div></section>
+  <section class="w4"><h2>Cycling envelope</h2><div class="row" id="cyc"></div></section>
+  <section class="w4"><h2>LFO 1</h2><div class="row" id="lfo1"></div></section>
+  <section class="w4"><h2>LFO 2</h2><div class="row" id="lfo2"></div></section>
+</div>
+<div id="keys" aria-label="Keyboard"></div>
+<div class="bar">
+  <button id="down">Octave &minus;</button><button id="up">Octave +</button>
+  <label class="f">Velocity <input id="vel" type="range" min="1" max="127" value="100"></label>
+  <label class="f">Volume <input id="vol" type="range" min="0" max="100" value="50"></label>
+  <button id="panic">All notes off</button>
+  <span class="s" id="stat"></span>
+</div>
+<details><summary>Sample or wavetable</summary>
+  <p>The Wavetable type plays the wavetable; Sample and the grain types play the sample. As on the synth, only one of the two is in memory at a time, and oscillator 1 decides. Presets do not say which one they used, so choose it here.</p>
+  <div class="bar"><label class="f">Wavetable <select id="wt"></select></label><label class="f">Sample <select id="smp"></select></label>
+  <label class="f">Your own sample <input type="file" id="file" accept="audio/*"></label></div><p id="sname" role="status"></p>
+</details>
+<details id="more"><summary>More settings</summary>
+  <p>The synth keeps these in its menus or behind Shift.</p>
+  <div class="row" id="lab"></div>
+</details>
+<details><summary>How close is this to the synth?</summary>
+  <p>Original: the oscillators, envelopes, LFOs, modulation, voice handling and knob texts are the firmware's own code. Modelled: the analog filter and output, which are circuits, so their tone and levels are approximate. Missing: the digital effects, the sequencer and arpeggiator, and the real screen graphics.</p>
+</details>
+</main>
+<div id="cover"><div><p id="msg">Connecting ...</p><button id="start" hidden>Turn on the sound</button></div></div>
+<script>
+const $=i=>document.getElementById(i),B=new Set([1,2,11,12,27,104,107,108,111,196,197]);
+const CURVE=['Default','Quick'],PERC=['Default','Percussive'],RETR=['Free','Poly key','Mono key','Legato key','One','Other LFO','Cycling env','Seq start'],WAVE=['Sine','Triangle','Saw','Square','S&H','Slew S&H','Exp saw','Exp ramp','Shaper'],QUANT=['Continuous','Chromatic','Octaves','Fifths','Minor','Major','Phrygian dom','Minor 9th','Major 9th','Minor penta','Major penta'],ONOFF=['Off','On'];
+const semi=v=>{const s=v/32767*48;return (s>0?'+':'')+s.toFixed(s%1?1:0)};
+const LAY={osc1:[[1,'Tune',semi],[4,'Wave'],[5,'Timbre'],[6,'Shape'],[10,'Volume']],osc2:[[11,'Tune',semi],[14,'Wave'],[15,'Timbre'],[16,'Shape'],[20,'Volume']],
+ vcf:[[25,'Cutoff'],[26,'Resonance'],[27,'Env amt']],env:[[29,'Attack'],[30,'Decay'],[31,'Sustain'],[32,'Release']],shapes:[[7,'Delay',time],[8,'Hold',time],[9,'Slope',slope],[17,'Rel. delay',time]],
+ play:[[21,'Glide'],[79,'Voicing',['Mono','Unison','Poly','Para']],[83,'Unison voices',['2','3','4','5','6']],[82,'Spread']],
+ cyc:[[39,'Rise'],[40,'Fall'],[41,'Hold'],[38,'Mode',['Env','Run','Loop']]],lfo1:[[48,'Rate',rate],[104,'To pitch'],[107,'To cutoff'],[47,'Wave',WAVE],[53,'Restart',RETR]],lfo2:[[55,'Rate',rate],[108,'To pitch'],[111,'To cutoff'],[54,'Wave',WAVE],[60,'Restart',RETR]],
+ lab:[[2,'Fine tune 1'],[12,'Fine tune 2'],[196,'Pitch offset 1'],[197,'Pitch offset 2'],[35,'Velo > VCA'],[36,'Velo > env'],[37,'Velo > time'],[198,'Velo > filter'],[86,'Vibrato depth'],[202,'Vibrato rate'],[42,'Rise curve'],[43,'Fall curve'],
+  [33,'Attack curve',CURVE],[34,'Decay curve',PERC],[191,'Release curve',PERC],[193,'Vibrato',ONOFF],[205,'Free run',ONOFF],[204,'Unison mode',['Unison','Unison poly','Unison para']],[84,'Voice order',['Cycle','Reassign','Reset']],[80,'Envelope restart',['From zero','Continue']],[189,'Osc 1 pitch steps',QUANT],[190,'Osc 2 pitch steps',QUANT],[203,'Key source',['Linear','S curve','Random','Per voice']]]};
+const FT=['LP','BP','HP','Notch','LP1','HP1','Notch2'],BITS=[1,2,4,5,3,6,7];
+let ws,node,ctx,st,view=null,types=[[],[]],ctl={},oct=48,held=new Map(),buf=new Float32Array(1024),bp=0,busyKnob=0,miss=0,seen=0,when=0;
+const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
+const show=(a,b)=>{$('s1').textContent=a;$('s2').textContent=b};
+// mod 006: the LFO rates go on behind 100, step k is stored as 32768-4k
+const far=n=>(n===48||n===55)&&view?.fast,step=v=>v<32622||v>32765?0:32769-v>>2;
+// mod 016: times as in its audio.c; the slope is off in the middle, 1 to 16383 fades, from 16385 on it rises
+function secs(s){return s<1?Math.round(s*1000)+' ms':s.toFixed(1)+' s'}
+function time(v){const x=v/32768;return v?secs(.2*x+9.8*x**3):'Off'}
+function slope(v){const x=(v&16383)/16384;return v?(v<16384?'Fade ':'Rise ')+secs(1/(.03+.3*x+10*x**4)):'Off'}
+const norm=(n,v)=>n===9&&view?.shapes?(v>16384?v:16384-v)/32767:far(n)?(step(v)?100+step(v):v/327.67)/136:B.has(n)?(v+32768)/65535:v/32767,
+ raw=(n,x)=>n===9&&view?.shapes?(x=Math.round(x*32767),Math.abs(x-16384)<700?0:x>16384?x:Math.min(16383,16384-x)):far(n)?(x*136>100.5?32768-4*Math.round(x*136-100):Math.min(32767,Math.round(x*136*327.67))):B.has(n)?Math.round(x*65535)-32768:Math.round(x*32767);
+function rate(v){return view?.fast&&step(v)?Math.round(440*2**((step(v)-26)/12))+' Hz':plain(48,v)}
+const plain=(n,v)=>B.has(n)?(v>0?'+':'')+(v/327.67).toFixed(0):(v/327.67).toFixed(1).replace('.0','');
+
+function make(){
+ for(const [box,list] of Object.entries(LAY))for(const [n,name,f] of list){
+  if(Array.isArray(f)){const l=document.createElement('label');l.className='pick';l.textContent=name;const s=document.createElement('select');f.forEach((t,i)=>s.add(new Option(t,i)));l.append(s);$(box).append(l);
+   s.onchange=()=>{send({t:'set',p:n,v:Math.round(s.value*32767/(f.length-1))});show(name,f[s.value]);s.blur()};
+   ctl[n]={set:v=>{s.value=Math.min(f.length-1,Math.round(v*(f.length-1)/32767))}};continue}
+  const k=document.createElement('div');k.className='k';if(box==='lab')k.style.width='96px';
+  k.innerHTML='<div class="d" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100"></div><div class="n"></div><div class="x"></div>';$(box).append(k);
+  const [d,nm,tx]=k.children;if(B.has(n)||n===9)d.classList.add('bi');nm.textContent=nm.title=name;d.setAttribute('aria-label',name);
+  const c=ctl[n]={v:0,def:null,name,label(t){if(t){c.name=t;nm.textContent=nm.title=t;d.setAttribute('aria-label',t)}},
+   set(v,t){c.v=v;const x=norm(n,v);d.style.setProperty('--v',x);d.style.setProperty('--a',Math.min(x,.5));d.style.setProperty('--b',Math.max(x,.5));c.t=tx.textContent=typeof f==='function'?f(v):t||plain(n,v);d.setAttribute('aria-valuenow',Math.round(x*100));d.setAttribute('aria-valuetext',c.t)},
+   turn(x){x=Math.max(0,Math.min(1,x));c.set(raw(n,x));queue(n,c.v);show(c.name,c.t);c.live=1}};
+  d.onpointerdown=e=>{d.setPointerCapture(e.pointerId);busyKnob=n;let y=e.clientY,x=norm(n,c.v);show(c.name,c.t);d.onpointermove=m=>{x=Math.max(0,Math.min(1,x+(y-m.clientY)/(m.shiftKey?1200:190)));y=m.clientY;c.turn(x)}};
+  d.onpointerup=d.onpointercancel=()=>{d.onpointermove=null;busyKnob=0};
+  d.ondblclick=()=>c.def!==null&&c.turn(norm(n,c.def));
+  d.addEventListener('wheel',e=>{e.preventDefault();c.turn(norm(n,c.v)-Math.sign(e.deltaY)*(far(n)?1/136:e.shiftKey?.002:.02))},{passive:false});
+  d.onkeydown=e=>{const s={ArrowUp:.01,ArrowRight:.01,ArrowDown:-.01,ArrowLeft:-.01,PageUp:.1,PageDown:-.1}[e.key]/(far(n)?1.36:1);if(s){e.preventDefault();e.stopPropagation();c.turn(norm(n,c.v)+s)}}}
+}
+const pend=new Map();let timer=0;
+function queue(n,v){pend.set(n,v);if(!timer)timer=setTimeout(()=>{timer=0;for(const [p,v] of pend)send({t:'set',p,v});pend.clear()},25)}
+
+function apply(v){
+ view=v;$('shapes').hidden=!v.shapes;
+ for(const n in v.name)if(ctl[n]&&+n!==10&&+n!==20)ctl[n].label(v.name[n]);
+ for(const n in ctl){if(!(n in v.values)||pend.has(+n))continue;ctl[n].set(v.values[n],v.text[n]);if(v.fresh)ctl[n].def=v.values[n]}
+ $('t0').value=v.type1;$('t1').value=v.type2;$('fname').textContent=FT[v.ftype];
+ [...$('lights').children].forEach((e,i)=>e.classList.toggle('on',!!(BITS[v.ftype]&1<<i)));
+ for(const [e,k] of [[$('wt'),0],[$('smp'),1]]){if(![...e.options].some(o=>o.value===v.sound[k]))e.add(new Option(v.sound[k],v.sound[k]));e.value=v.sound[k]}
+ if(busyKnob&&ctl[busyKnob])show(ctl[busyKnob].name,ctl[busyKnob].t);
+}
+function message(e){
+ if(typeof e.data!=='string'){const a=new Float32Array(e.data);for(const x of a){buf[bp]=x;bp=bp+1&1023}node&&node.port.postMessage(e.data,[e.data]);return}
+ const m=JSON.parse(e.data);
+ if(m.view)apply(m.view);
+ if(m.levels)document.querySelectorAll('.voices u').forEach((u,i)=>u.style.transform='scaleX('+Math.min(1,m.levels[i]*10)+')');
+}
+function type(o,i){const n=types[o].length;i=(i+n)%n;$('t'+o).value=i;send({t:'type',o,i});show(types[o][i],'Oscillator '+(o+1))}
+
+const MAP='zsxdcvgbhnjm',MAP2='q2w3er5t6y7ui9o0p';
+function keyboard(){const K=$('keys');K.innerHTML='';const lo=oct,W=[];const hint={};[...MAP].forEach((c,i)=>hint[lo+i]=c);[...MAP2].forEach((c,i)=>hint[lo+12+i]=c);
+ for(let n=lo;n<=lo+36;n++)if(![1,3,6,8,10].includes(n%12))W.push(n);
+ W.forEach((n,i)=>{const e=document.createElement('div');e.className='w';e.dataset.n=n;e.innerHTML='<span class="hint">'+(hint[n]||'').toUpperCase()+'</span>';K.append(e);
+  if([0,2,5,7,9].includes(n%12)&&n<lo+36){const b=document.createElement('div');b.className='b';b.dataset.n=n+1;b.style.left=`calc(${(i+1)/W.length*100}% - ${31/W.length}%)`;b.style.width=62/W.length+'%';b.innerHTML='<span class="hint">'+(hint[n+1]||'').toUpperCase()+'</span>';K.append(b)}})}
+function note(n,on,v){if(n<0||n>127)return;const c=held.get(n)||0;if(on){held.set(n,c+1);if(!c)send({t:'note',n,v:v||+$('vel').value,on:1})}else{if(!c)return;if(c>1)return held.set(n,c-1);held.delete(n);send({t:'note',n,v:0,on:0})}
+ document.querySelector(`#keys [data-n="${n}"]`)?.classList.toggle('on',held.has(n))}
+function panic(){held.clear();down.clear();document.querySelectorAll('#keys .on').forEach(e=>e.classList.remove('on'));send({t:'panic'})}
+const down=new Map(),ptr=new Map();
+function events(){
+ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/^(SELECT|INPUT)$/.test(e.target.tagName)&&e.target.type!=='range')return;const k=e.key.toLowerCase();let i=MAP.indexOf(k),n=i>=0?oct+i:(i=MAP2.indexOf(k))>=0?oct+12+i:-1;if(n>=0&&!down.has(e.code)){down.set(e.code,n);note(n,1)}});
+ addEventListener('keyup',e=>{const n=down.get(e.code);if(n!==undefined){down.delete(e.code);note(n,0)}});
+ addEventListener('blur',()=>{for(const n of down.values())note(n,0);down.clear()});
+ const K=$('keys'),at=e=>+(document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-n]')?.dataset.n??-1);
+ K.onpointerdown=e=>{K.setPointerCapture(e.pointerId);const n=at(e);ptr.set(e.pointerId,n);note(n,1)};
+ K.onpointermove=e=>{if(!ptr.has(e.pointerId))return;const n=at(e),o=ptr.get(e.pointerId);if(n!==o){note(o,0);ptr.set(e.pointerId,n);note(n,1)}};
+ K.onpointerup=K.onpointercancel=e=>{if(ptr.has(e.pointerId)){note(ptr.get(e.pointerId),0);ptr.delete(e.pointerId)}};
+ const shift=d=>{const o=Math.max(0,Math.min(84,oct+d));if(o!==oct){panic();oct=o;keyboard()}};$('down').onclick=()=>shift(-12);$('up').onclick=()=>shift(12);
+ $('panic').onclick=panic;$('vol').oninput=()=>send({t:'gain',v:$('vol').value/20});
+ for(const o of [0,1])$('t'+o).onchange=e=>{type(o,+e.target.value);e.target.blur()};
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>type(+b.dataset.o,+$('t'+b.dataset.o).value+ +b.dataset.d));
+ $('ftype').onclick=()=>{send({t:'filter'});setTimeout(()=>show(FT[view.ftype],'Filter type'),120)};
+ const pre=()=>{send({t:'preset',name:$('preset').value});show($('preset').value,'Preset')};$('preset').onchange=e=>{pre();e.target.blur()};
+ const step=d=>{const s=$('preset');s.selectedIndex=(s.selectedIndex+d+s.length)%s.length;pre()};$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+ for(const [i,k] of [['wt',0],['smp',1]])$(i).onchange=e=>{send({t:'sound',kind:k,name:e.target.value});show(e.target.value,k?'Sample':'Wavetable');e.target.blur()};
+ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=new OfflineAudioContext(1,1,48000),a=await o.decodeAudioData(await f.arrayBuffer()),n=Math.min(a.length,480000),x=new Float32Array(n);for(let c=0;c<a.numberOfChannels;c++){const d=a.getChannelData(c);for(let i=0;i<n;i++)x[i]+=d[i]/a.numberOfChannels}
+   const nm=new TextEncoder().encode(f.name).slice(0,200),b=new Uint8Array(2+nm.length+n*2),v=new DataView(b.buffer);b[0]=83;b[1]=nm.length;b.set(nm,2);for(let i=0;i<n;i++)v.setInt16(2+nm.length+2*i,Math.max(-1,Math.min(1,x[i]))*32000,true);ws.send(b);$('sname').textContent=''}catch{$('sname').textContent='This file could not be read.'}};
+ $('fw').onchange=e=>{cover('Loading '+e.target.value+' ...');send({t:'firmware',name:e.target.value})};
+ $('start').onclick=audio;
+ navigator.requestMIDIAccess?.().then(m=>{const hook=()=>m.inputs.forEach(i=>i.onmidimessage=e=>{const [s,n,v]=e.data,c=s&240;if(c===144&&v)note(n,1,v);else if(c===128||c===144)note(n,0)});hook();m.onstatechange=hook}).catch(()=>{});
+}
+function cover(t,b){$('cover').hidden=false;$('msg').textContent=t;$('start').hidden=!b}
+async function audio(){
+ if(!ctx){ctx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});await ctx.audioWorklet.addModule('/worklet.js');node=new AudioWorkletNode(ctx,'synth',{numberOfInputs:0,outputChannelCount:[2]});node.connect(ctx.destination);node.port.onmessage=e=>{miss=e.data.miss;send({t:'pull',n:e.data.n})}}
+ await ctx.resume();$('cover').hidden=true;$('start').blur();
+}
+function draw(){const c=$('scope'),w=c.width=c.clientWidth,h=c.height=c.clientHeight,g=c.getContext('2d');let s=0;for(let i=1;i<500;i++){const a=buf[bp+i&1023],b=buf[bp+i+1&1023];if(a<=0&&b>0){s=i;break}}
+ let k=.02;for(const x of buf)k=Math.max(k,Math.abs(x));g.strokeStyle='#dff1ff';g.lineWidth=1.5;g.beginPath();for(let x=0;x<w;x++){const y=buf[bp+s+Math.floor(x*500/w)&1023];g.lineTo(x,h/2-y/k*h*.42)}g.stroke();requestAnimationFrame(draw)}
+async function connect(){
+ let s;try{s=await(await fetch('/status')).json()}catch{cover('The emulator is not running. Start it with "MiniFreak emulator" on your desktop.');return setTimeout(connect,1000)}
+ if(s.error)return cover(s.error);
+ if(!s.ready){cover((s.busy||'Starting ...')+(s.busy.startsWith('Transl')?' This happens only the first time.':''));return setTimeout(connect,500)}
+ st=s;types=s.types;const fill=(e,l,v)=>{e.innerHTML='';l.forEach((t,i)=>e.add(new Option(t,v?i:t)))};
+ fill($('t0'),types[0],1);fill($('t1'),types[1],1);fill($('fw'),s.firmwares);$('fw').value=s.firmware;fill($('preset'),['Init',...s.presets]);
+ fill($('wt'),s.wavetables);fill($('smp'),s.samples);
+ ws=new WebSocket('ws://'+location.host+'/ws');ws.binaryType='arraybuffer';ws.onmessage=message;
+ ws.onopen=()=>{held.clear();send({t:'hello'});send({t:'gain',v:$('vol').value/20});show('MiniFreak',s.firmware.replace(/\.mnf$/,''));ctx&&ctx.state==='running'?($('cover').hidden=true,node.port.postMessage('reset')):cover('Play with your computer keyboard, the keys on the page or a MIDI keyboard.',1)};
+ ws.onclose=()=>{cover('Reconnecting ...');setTimeout(connect,600)};
+}
+setInterval(()=>{if(ctx&&ws?.readyState===1&&$('cover').hidden){send({t:'levels'});if(miss!==seen){seen=miss;when=Date.now()}$('stat').textContent=seen&&Date.now()-when<3000?'Audio dropout':''}},70);
+make();keyboard();events();connect();draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "Analog filter: all seven types on the Type button",
+  "base_version": "5.0.1.2787",
+  "patches": [
+    {
+      "image": "main_CM4",
+      "address": "0x081891d6",
+      "old": "hex:00 2b 00 f0 42 82",
+      "new": "hex:{b.w 0x081bc200} 00 bf"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x08172c3a",
+      "old": "hex:05 28 7d d8",
+      "new": "hex:{b.w 0x081bc23a}"
+    },
+    {
+      "image": "main_CM4",
+      "address": "0x081bc200",
+      "append": true,
+      "new": "hex:4a f2 f6 71 c1 f2 00 01 09 88 07 22 49 0a 53 29 08 bf 03 22 01 33 93 42 28 bf 00 23 47 f6 ff 72 03 fb 02 f2 03 32 06 21 b2 fb f1 f2 20 46 23 68 9b 68 18 21 98 47 cc f7 46 bf 06 28 08 d0 03 28 05 d0 05 28 01 d8 b6 f7 fa bc b6 f7 76 bd 30 27 18 22 00 21 20 46 bd f7 7f fe 00 97 06 f1 20 03 18 22 06 f1 1f 01 20 46 bd f7 92 fe 18 22 00 92 7c 23 06 f1 21 01 20 46 bd f7 8a fe b6 f7 fb bc"
+    }
+  ]
+}
