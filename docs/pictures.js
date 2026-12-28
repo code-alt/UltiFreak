@@ -105,6 +105,18 @@ const PICTURES = (() => {
       });
       return art(s.svg(16, 9), lamps(["LP", "BP", "HP"], [1, 0, 1], 54));
     },
+    "005"() { // slow, then faster than the stock limit
+      const s = new Screen();
+      s.text("LFO Rate", "c", 3); s.text("440 Hz", "c", 14, 2, 1);
+      let phase = 0, before = null;
+      for (let x = 0; x < 128; x += 0.25) {
+        phase += 0.25 * (0.12 + 1.1 * (x / 128) ** 2.2);
+        const at = [x, 48 - 11 * Math.sin(phase)];
+        if (before) s.line([before, at], x > 64 ? 1 : 0);
+        before = at;
+      }
+      return art(s.svg(16, 9), knob(80, 130), arrow(80));
+    },
     "007"() {
       const s = new Screen();
       s.text("FX 4", "c", 6, 2);
@@ -163,11 +175,10 @@ const PICTURES = (() => {
       "003": [["New oscillators", null, ["hard_sync", "organ", "strings", "e_piano", "phase_dist", "choir", "chip", "fm4", "chord_stack", "mallet", "blown", "bowed", "drum"]],
         ["New effects for oscillator 1", "Without effect", ["wavefolder", "freq_shift", "vowel", "harmonizer", "resonator", "erosion", "stutter"]]],
       "006": [["", "Without effect", ["shimmer", "spring", "reverse", "cloud", "rotary", "tremolo", "tape"]]],
-      "005": [["", null, ["lfo_slow", "lfo_100", "lfo_262", "lfo_784"]]],
       "015": [["", null, ["env_plain", "env_delay", "env_hold", "env_fade", "env_rise", "env_release"]]],
     },
-    names: { lfo_slow: "Rate 42", lfo_100: "Rate 100", lfo_262: "262 Hz", lfo_784: "784 Hz", env_plain: "Off", env_delay: "Delay", env_hold: "Hold", env_fade: "Fade", env_rise: "Rise", env_release: "Late release" },
-    first: { "003": "hard_sync", "005": "lfo_784", "006": "shimmer", "015": "env_hold" },
+    names: { env_plain: "Off", env_delay: "Delay", env_hold: "Hold", env_fade: "Fade", env_rise: "Rise", env_release: "Late release" },
+    first: { "003": "hard_sync", "006": "shimmer", "015": "env_hold" },
     draw(id, clip = this.first[id], title = this.names[clip]) {
       if (DRAW[id]) return DRAW[id]();
       const c = CLIPS[clip], s = (id === "015" ? envelope : wave)(c, title || c.name);

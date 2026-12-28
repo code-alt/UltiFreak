@@ -12,7 +12,7 @@
 // "Position": 0-12 the stock type, 13 and up the added effects.
 #include "../007_fourth_fx_slot/slot4.h"
 #include <stdint.h>
-#include "tables_ui.h" // N, SLOT4, HOST, LIMIT, loads[], place[], values[], starts[], labels[], shows[], order[]; see build.py
+#include "tables_ui.h" // N, SLOT4, HOST, LIMIT, LIGHTEST, loads[], place[], values[], starts[], labels[], shows[], order[]; see build.py
 
 typedef struct Params Params;
 typedef struct { void *a, *b; void (*set)(Params *, uint32_t, int32_t); int32_t (*get)(Params *, uint32_t); } ParamsClass;
@@ -251,7 +251,9 @@ EXTRA static uint32_t users(uint32_t p, uint32_t slot) {
 // the others exist three times. The vocoders make no sense behind the other slots.
 EXTRA static int taken(uint32_t p, uint32_t now, uint32_t slot) {
 #if SLOT4
-  if (four_get(0) && loads[p] > loads[now] && heavy(p, slot)) return 1; // a lighter one than now is always fine
+  if (four_get(0)) {
+    if (loads[p] > loads[now] && heavy(p, slot)) return 1; // a lighter one than now is always fine
+  } else if (slot == 3 && heavy(p, 3) && !heavy(LIGHTEST, 3)) return 1; // if nothing fits: all of them, see refuse()
 #endif
   if (p > 12) return 0;
   if (slot == 3 && p > 10) return 1;

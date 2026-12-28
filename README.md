@@ -78,7 +78,6 @@ For only some of the mods, list their `patch.json` files instead.
 - **[durchgemacht](https://github.com/durchgemacht)** made [modfreak](https://github.com/durchgemacht/modfreak): the package format, the build tool, the first web patcher, the base of the research notes, and mods 001 and 002 (002 and 003 there). UltiFreak is a separate project that starts from that work, as of December 2026, and changes and extends it.
 - **[syl8o](https://github.com/syl8o)** found the hidden Debug menu ([modfreak PR #2](https://github.com/durchgemacht/modfreak/pull/2)).
 - **[Ethan Solace](https://github.com/code-alt)** made UltiFreak: mods 003 to 015, the emulator and the notes that go with them, developed with Perplexity.
-- modfreak's analysis, tools and documentation were developed with Claude (Anthropic) as co-author.
 
 ## License
 - Everything except `mods/` and `docs/fonts/`: **GPL-3.0-or-later**, see [LICENSE](LICENSE).

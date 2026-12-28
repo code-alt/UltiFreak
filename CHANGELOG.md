@@ -30,4 +30,4 @@ First release, for MiniFreak firmware 5.0.1.2787. Tested on a MiniFreak 37, not 
 - Going back to the official firmware works, also after the FX chip was changed (006, 007). Presets that use an added oscillator or effect load on the official firmware, but those sounds do not work there. Do not save over them on the official firmware if you want them back.
 
 SHA-256 of the file with all mods:
-`15c2a5cefd1980c1e76c1d7f39015d2965538fb5f93e687ab713d42fd4167c8c`
+`901b33850e3cd557eab0f07dd69ef2e3ef65c0fd2b0ad6c2920f4d9e52a56dc8`
