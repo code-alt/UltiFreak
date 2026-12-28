@@ -6,8 +6,8 @@ Most of this page was written by [durchgemacht](https://github.com/durchgemacht)
 
 ## What is known so far
 - **Update package:** a `.mnf` file is an uncompressed ZIP with `info.json` and 7 images. Every image has a 64-byte header; byte 1 is an XOR over the payload. No encryption, **no signature**: a modified image with a recomputed XOR sum is accepted. → [notes/firmware_format.md](firmware_format.md)
-- **Own messages on the display:** the firmware's text pop-up can be called from mod code (one or two lines, 3 s), without touching the display chip's firmware. Mod 003 uses it. → [notes/display.md](display.md) ("Text pop-up")
-- **Longer images work:** new code can be appended behind the end of the CM4 image (length field and padding updated) and is executed; the device accepts the longer image. This is how mod 003 adds its own code without moving anything. → [mods/003a_trampoline_test/README.md](../mods/003a_trampoline_test/README.md), [notes/cm4.md](cm4.md) ("Code cave search")
+- **Own messages on the display:** the firmware's text pop-up can be called from mod code (one or two lines, 3 s), without touching the display chip's firmware. Mod 002 uses it. → [notes/display.md](display.md) ("Text pop-up")
+- **Longer images work:** new code can be appended behind the end of the CM4 image (length field and padding updated) and is executed; the device accepts the longer image. This is how mod 002 adds its own code without moving anything. → [notes/cm4.md](cm4.md) ("Code cave search")
 - **Hardware:** dual-core STM32H7. The **Cortex-M4** is the "brain" (controls, presets, parameters, display layout), the **Cortex-M7** runs the audio engine with 6 voices. Plus an FX processor (STM32H7) and four STM32G0 controllers (display, panel, touch strips, keyboard).
 - **CM4 → CM7:** each of the 224 synth parameters is written into shared memory (SRAM4), where the audio engine reads it; most values arrive there halved. 120 parameters have names in the firmware; 0, 87–186 (probably the modulation matrix) and three others have none. → [notes/cm4.md](cm4.md), [notes/cm7.md](cm7.md), [notes/synth_params_5_0_1.md](synth_params_5_0_1.md)
 - **MIDI CC output:** a table in the CM4 maps parameters to CC numbers. It matches the CC chart in the user manual, plus one undocumented entry: Filter FM (a MiniFreak 49 control) sends CC 79. With Local Control off the knobs always send CCs, even when "Knob Send CC" is off (checked on the device). → [notes/cm4.md](cm4.md)
@@ -27,8 +27,8 @@ Python 3, standard library only.
 | Tool | Purpose |
 |---|---|
 | [tools/build_mnf.py](../tools/build_mnf.py) | Builds a modified `.mnf` from the official package and one or more `patch.json` (combined mods; overlapping patches are refused). Only CM4/CM7 may be patched; it checks the old bytes, recomputes the XOR sum and verifies the result. It can also append code at the end of an image (length field and padding are updated) and encodes `{bl …}` / `{b.w …}` / `{word …}` tokens for their final address. |
-| [tools/build_site_data.py](../tools/build_site_data.py) | Bundles `mods/builds.json` and the mods' `patch.json` into `docs/mods.json` for the web patcher (`--check` only compares). |
-| [tools/check_web_patcher.js](../tools/check_web_patcher.js) | Node script: builds every tested combination with the web patcher (`docs/patcher.js`) and compares the SHA-256 with `mods/builds.json` and with `build_mnf.py` outputs. |
+| [tools/build_site_data.py](../tools/build_site_data.py) | Writes the web patcher's data (`docs/mods.js`) from `mods/catalog.json` and the mods' `patch.json`. |
+| [tools/check_web_patcher.js](../tools/check_web_patcher.js) | Node script: builds many combinations with the web patcher and with `build_mnf.py` and compares them. |
 | [tools/extract_for_ghidra.py](../tools/extract_for_ghidra.py) | Strips the headers so the images can be loaded into Ghidra; checks XOR, length and reset vector. |
 | [tools/disasm.py](../tools/disasm.py) | Disassembles part of an image. Uses `llvm-objdump` from Apple's Command Line Tools (macOS). |
 | [tools/xrefs.py](../tools/xrefs.py) | Finds calls (BL/B.W) and 32-bit literals referring to an address. |

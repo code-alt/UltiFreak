@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Compiles a small CM4 mod (mod.c) into its patch.json. Used by the build.py of mods 009
+"""Compiles a small CM4 mod (mod.c) into its patch.json. Used by the build.py of mods 008
 and up. Needs zig (pip install ziglang)."""
 import json, os, re, struct, subprocess, sys, tempfile, zipfile
 

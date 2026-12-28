@@ -113,9 +113,9 @@ const FT=['LP','BP','HP','Notch','LP1','HP1','Notch2'],BITS=[1,2,4,5,3,6,7];
 let ws,node,ctx,st,view=null,types=[[],[]],ctl={},oct=48,held=new Map(),buf=new Float32Array(1024),bp=0,busyKnob=0,miss=0,seen=0,when=0;
 const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
 const show=(a,b)=>{$('s1').textContent=a;$('s2').textContent=b};
-// mod 006: the LFO rates go on behind 100, step k is stored as 32768-4k
+// mod 005: the LFO rates go on behind 100, step k is stored as 32768-4k
 const far=n=>(n===48||n===55)&&view?.fast,step=v=>v<32622||v>32765?0:32769-v>>2;
-// mod 016: times as in its audio.c; the slope is off in the middle, 1 to 16383 fades, from 16385 on it rises
+// mod 015: times as in its audio.c; the slope is off in the middle, 1 to 16383 fades, from 16385 on it rises
 function secs(s){return s<1?Math.round(s*1000)+' ms':s.toFixed(1)+' s'}
 function time(v){const x=v/32768;return v?secs(.2*x+9.8*x**3):'Off'}
 function slope(v){const x=(v&16383)/16384;return v?(v<16384?'Fade ':'Rise ')+secs(1/(.03+.3*x+10*x**4)):'Off'}

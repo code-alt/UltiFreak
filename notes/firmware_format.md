@@ -66,7 +66,7 @@ Evidence:
 
 ## Open
 - The last 4 bytes of the fx/UI images look like RAM addresses (fx: `0x200189f0`). Their meaning is unclear.
-- ~~Whether the bootloader checks more than the XOR sum~~ → **Resolved 2026-12-12:** A modified CM4 image with a recomputed XOR sum is accepted and runs (`mods/001_label_test`). So there is no signature. Untested: whether a *wrong* XOR sum would be rejected.
+- ~~Whether the bootloader checks more than the XOR sum~~ → **Resolved 2026-12-12:** A modified CM4 image with a recomputed XOR sum is accepted and runs (a test build with one changed label). So there is no signature. Untested: whether a *wrong* XOR sum would be rejected.
 - **Firmware self-check: none found** (2026-12-12). All 7 images were searched for the CRC peripheral (`0x58024C00`), HASH/CRYP, CRC polynomials and tables. Only the littlefs CRC in the CM4 (file system) was found. In the CM7, `FLASH` (`0x52002000`) appears only in the clock/latency configuration. The practical test (see above) confirms that the bootloader does not object to the change either.
 
 ## KeyStep mk2 (noted only)

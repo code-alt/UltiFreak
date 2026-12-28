@@ -1,7 +1,7 @@
 # Findings from the emulator (5.0.1, 2026-12-26)
 
 ## Start-up and audio interrupt (CM7)
-- Start-up `0x08007f94` calls the constructors `0x080617b8` (mod 004 replaces this call), then `main` = `0x08007dec`. `main` calls `0x0805e4fc`, which reaches the audio set-up **`0x08035128`**. Without it, engines start with bad state.
+- Start-up `0x08007f94` calls the constructors `0x080617b8` (mod 003 replaces this call), then `main` = `0x08007dec`. `main` calls `0x0805e4fc`, which reaches the audio set-up **`0x08035128`**. Without it, engines start with bad state.
 - Audio interrupt `0xfc` (ITCM), 32 samples at 96 kHz, so 3000 per second. It reads the DMA counter **`0x40020414`** to choose the half of its double buffers: 0x61 to 0x11f = first half, otherwise second. The parameter copies alternate the same way, and "changed" flags come from comparing the two. A constant counter makes some parameters look changed in every block, which restarts the phases of SuperWave and Basic Waves.
 - Finished voices: six pointers at `0x20000018`, 32 floats each.
 
@@ -29,11 +29,11 @@ Every synth parameter without a panel knob was changed while notes played, with 
 - Limits of the test: one patch with two notes per pair, no effects chip.
 
 ## Room that is really unused, and a flaw
-- **LFO speed:** the stock maximum is 100 Hz, but LFOs, cutoff, resonance and VCA are calculated 3000 times per second. Mod 006 uses this for LFOs up to 784 Hz.
-- **Starting values of added types (mod 004 v1):** the CM4 remembers three knobs per stock type, so the added types shared the knobs of the stock type whose band they use, and osc 2's sample engines began with zeros (Sample: Length -100). Fixed in version 2.
+- **LFO speed:** the stock maximum is 100 Hz, but LFOs, cutoff, resonance and VCA are calculated 3000 times per second. Mod 005 uses this for LFOs up to 784 Hz.
+- **Starting values of added types (mod 003 v1):** the CM4 remembers three knobs per stock type, so the added types shared the knobs of the stock type whose band they use, and osc 2's sample engines began with zeros (Sample: Length -100). Fixed in version 2.
 
 ## Voices: what limits the polyphony (2026-12-27)
-Measured in the emulator with mods 002 to 007. Instructions per audio interrupt; at an assumed 480 MHz there are 160,000 cycles for one.
+Measured in the emulator with mods 001 to 006. Instructions per audio interrupt; at an assumed 480 MHz there are 160,000 cycles for one.
 
 - **Six is hardware:** there are six analog filters and VCAs, and the CM7 delivers six voices.
 - **Twelve notes in Para:** the shared memory has 12 note messages, and osc 2's place in each voice plays the second note.

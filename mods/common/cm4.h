@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Shared by the small CM4 mods (009 and up). FW_* are fixed addresses in firmware 5.0.1.
+// Shared by the small CM4 mods (008 and up). FW_* are fixed addresses in firmware 5.0.1.
 #pragma once
 #include <stdint.h>
 
@@ -22,7 +22,7 @@ enum { PRESET_KNOB = 22, PRESET = 30, SHIFT = 39, FX_SLOT = 46, SEQ = 72 };
 #define HELD(control) (VALUE(control) != 0)
 typedef struct { uint16_t control; uint8_t pressed; } Button;
 
-// Screens. Mod 008 (fourth FX slot) puts its own object at +0x66c.
+// Screens. Mod 007 (fourth FX slot) puts its own object at +0x66c.
 #define UI 0x10010834u
 #define UI_FX WORD(UI + 0x66c)
 typedef struct { const ParamsClass *c; const volatile uint8_t *shown; void (*next)(Params *, uint32_t); } FourthSlot;
@@ -73,7 +73,7 @@ static inline void set_setting(uint32_t id, int32_t v) {
 }
 
 #define RING 24 // frames
-typedef struct { // 014
+typedef struct { // 013
   uint32_t edited, heard;
   uint32_t frame;
   uint16_t color[16], lit[16];           // step pads: wanted and lit, 5 bits per color
@@ -84,19 +84,19 @@ typedef struct { // 014
 // Memory. The heap ends 0x450 bytes earlier and the start-up code clears the place; every
 // mod that uses it carries the same two patches (see cc.py).
 typedef struct {
-  int16_t saved[252]; // 012: synth and FX values as stored
+  int16_t saved[252]; // 011: synth and FX values as stored
   uint16_t saved_id, known;
   uint32_t touched[8];
   char text[24];
-  uint8_t keep, kept, turned;   // 009
-  uint8_t slot_used;            // 010
-  uint8_t click, comparing, tell; // 011
+  uint8_t keep, kept, turned;   // 008
+  uint8_t slot_used;            // 009
+  uint8_t click, comparing, tell; // 010
   uint16_t compared;
-  int8_t semitones; // 013
-  uint8_t keeping;  // 009
-  uint32_t turned_at; // 009
+  int8_t semitones; // 012
+  uint8_t keeping;  // 008
+  uint32_t turned_at; // 008
   Show show;
-  int16_t env_at[4]; // 016: where the four knobs are
+  int16_t env_at[4]; // 015: where the four knobs are
   uint8_t env_seen;
 } Memory;
 #define MEM ((Memory *)0x1001dbb0u)

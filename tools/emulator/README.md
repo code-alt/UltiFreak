@@ -7,7 +7,7 @@ Plays a MiniFreak 5.0.1 firmware package, stock or modded, on a Windows PC. The 
 ## Start
 Double-click `MiniFreak emulator.bat`. It needs Python 3. The first start installs three Python packages into `%USERPROFILE%\.modfreak-emulator`; the first time with each firmware takes two to four minutes to translate it.
 
-Play with the computer keyboard (Z row and Q row), the keys on the page or a MIDI keyboard. Drag a knob up or down (Shift = fine), or use the mouse wheel; double-click resets it. Each LFO has knobs for its amount on pitch and cutoff (two cells of the synth's matrix). With [mod 016](../../mods/016_envelope_shapes/README.md) in the package, the envelope has four more knobs. With MiniFreak V installed, its factory presets, wavetables and samples appear in the lists.
+Play with the computer keyboard (Z row and Q row), the keys on the page or a MIDI keyboard. Drag a knob up or down (Shift = fine), or use the mouse wheel; double-click resets it. Each LFO has knobs for its amount on pitch and cutoff (two cells of the synth's matrix). With [mod 015](../../mods/015_envelope_shapes/README.md) in the package, the envelope has four more knobs. With MiniFreak V installed, its factory presets, wavetables and samples appear in the lists.
 
 ## How close is it?
 | Part | How |

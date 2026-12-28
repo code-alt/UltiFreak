@@ -47,7 +47,7 @@ The CM4 side is described in `cm4.md`:
 See `ghidra/README.md`. Important: create the ITCM as a **byte-mapped block** (`0x0`, length `0x7030`, source `0x08000298`).
 
 ## Envelopes (2026-12-28)
-Found by tracing the original code in the emulator; mod 016 is built on it.
+Found by tracing the original code in the emulator; mod 015 is built on it.
 
 - **Voices** start at `0x200023b8 + 0x3e18 * voice`. The main envelope is at `+0x8a4`, a second one for Para at `+0x94c`; note messages in SRAM4 (`0x38000330 + 20 * n`) have n = voice, or voice + 6 for the second one. Byte 0 of a message = key held, 1 = note, 3 = velocity, 7 = just pressed (4) or released (2), cleared when read.
 - **Fields:** `+0` value, `+2` state (0 idle, 1 high, 2 attack, 3 decay, 4 sustain, 5 release, 6 fade before a restart), `+0xa` level (16 bits), `+0xc` level (32 bits), `+0x50` sustain, `+0x56` set to `0x7fff` at a release, `+0x5c` a counter that is 0 at each new note.

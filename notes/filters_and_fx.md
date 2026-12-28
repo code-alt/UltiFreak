@@ -26,7 +26,7 @@ The firmware has seven filter types; the Type button reaches three.
 - **Panel lights:** `0x08167b38` handles all seven.
 - **Calibration:** `0x0814f464(type, voice, ...)` adds up the stored offsets of the outputs that are on.
 - **Analog update:** `0x0813e70e` reads parameter 24 and calls `0x081500e4`, which writes the GPIO word.
-- **The only limit found:** the button handler at `0x081891aa` steps 0 → 1 → 2 → 0. [Mod 005](../mods/005_analog_filter_types/README.md) changes that.
+- **The only limit found:** the button handler at `0x081891aa` steps 0 → 1 → 2 → 0. [Mod 004](../mods/004_analog_filter_types/README.md) changes that.
 - **Filter page:** `0x08172b7c` draws the curve and the name. Types 0 and 4 share a curve, 2 and 5 too; 1, 3 and 6 all get the BP curve.
 - **Shift + Type** (combo 11) and **Select + Type** (combo 56, Debug menu) are taken.
 - **MiniFreak V:** `resources/minifreak_internal_params.xml` lists all seven for `Vcf_Type`; `screens/synth.xml` hides four with `exclude-elements="Notch,LP1,HP1,Notch2"`. It therefore uses the same values as the synth, so no rounding as with the added oscillator types is expected.
@@ -43,13 +43,13 @@ The firmware has seven filter types; the Type button reaches three.
 
 ## FX chip
 - STM32H750VB according to a [forum post about the teardown](https://gearspace.com/threads/arturia-minifreak.1247878/post-17303113). It has [128 KB of flash](https://www.st.com/resource/en/datasheet/stm32h750ib.pdf). The addresses in the image fit.
-- The image is 122592 bytes and starts at `0x08000000`: **8480 bytes are free**. An added engine of mod 004 takes about 2.2 KB on average.
+- The image is 122592 bytes and starts at `0x08000000`: **8480 bytes are free**. An added engine of mod 003 takes about 2.2 KB on average.
 - C++ classes like on the CM7; class tables from `0x0801b3b0`.
 - The image contains no flash unlock keys and no jump to a boot loader, and it fills the chip from the first address. So the main chip probably writes it through the chip's built-in ROM loader. If so, a bad FX image could be replaced. **Not proven.**
-- `tools/build_mnf.py` changes this image only with `--allow-fx-chip`. [Mod 007](../mods/007_custom_fx/README.md) does, and all three of its versions work on the device (2026-12-27).
+- `tools/build_mnf.py` changes this image only with `--allow-fx-chip`. [Mod 006](../mods/006_custom_fx/README.md) does, and all three of its versions work on the device (2026-12-27).
 - **Messages:** `0x08009958(0x20000998, id, value)`, value 0 to 65535. Per slot (base 0, 9, 18): +0 on, +1 type, +2 to +4 knobs, +5 sub-type. 8 and 17: insert or send. 27: volume.
 - **Types:** `(value * 13 + 6) >> 16`, chosen per slot at `0x08014d3c`, `0x08014d5c`, `0x08014d7c`; slot update `0x08006d28`; audio block of 16 samples `0x080164cc`.
-- **Path of a value:** the CM4 stores it halved in shared memory from `0x380001cc`, the CM7 copies it unchanged to `0x38000540`. From there the CM4 (`0x0813e560`) sends every changed value to the FX chip, times 4 and limited to 14 bits before that: exactly twice the preset value, without its lowest bit. All 31 values are sent, also those the FX chip ignores (6, 7, 15, 16, 24, 25); mod 007 keeps its fourth slot there.
+- **Path of a value:** the CM4 stores it halved in shared memory from `0x380001cc`, the CM7 copies it unchanged to `0x38000540`. From there the CM4 (`0x0813e560`) sends every changed value to the FX chip, times 4 and limited to 14 bits before that: exactly twice the preset value, without its lowest bit. All 31 values are sent, also those the FX chip ignores (6, 7, 15, 16, 24, 25); mod 006 keeps its fourth slot there.
 - **Load:** three SuperUnisons take about 70,000 instructions per block, of about 160,000 cycles.
-- **Level:** the effects see the converter level directly, about 0.05 to 0.1 of full scale (stock Distortion begins to saturate there). Behind them comes the volume, up to x12.7, and a limiter at 0.89. So delay memory in plain 16-bit steps is too coarse; mod 007 uses 16-bit floating point.
+- **Level:** the effects see the converter level directly, about 0.05 to 0.1 of full scale (stock Distortion begins to saturate there). Behind them comes the volume, up to x12.7, and a limiter at 0.89. So delay memory in plain 16-bit steps is too coarse; mod 006 uses 16-bit floating point.
 - Open: how the update works.

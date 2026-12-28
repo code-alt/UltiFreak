@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 durchgemacht
+// Copyright (C) 2026 durchgemacht, Ethan Solace (effects chip, shared patches, combined mods)
 //
 // Web port of tools/build_mnf.py: builds a modified .mnf from the official package
-// and the patch lists in mods.json. Runs in the browser and in Node (for the cross-check
+// and the patch lists in mods.js. Runs in the browser and in Node (for the cross-check
 // tools/check_web_patcher.js). Pure functions, no network, no DOM.
 //
 // Output format: the official .mnf is a stored (uncompressed) zip. The result keeps every
 // header byte of the original zip and only updates CRC32, sizes and offsets, exactly as
 // build_mnf.py does when it copies the original entries' metadata. Same input + same mods
-// therefore gives the same bytes as build_mnf.py, which mods/builds.json pins by SHA-256.
+// therefore gives the same bytes as build_mnf.py.
 "use strict";
 
 (function (root) {
   const HEADER_SIZE = 64;
-  const ALLOWED = { main_CM4: 0x08120000, main_CM7: 0x08000000 };
+  const ALLOWED = { main_CM4: 0x08120000, main_CM7: 0x08000000, fx: 0x08000000 };
   const ROLES = ["main_CM4", "main_CM7", "fx", "ui_screen", "ui_matrix", "ui_ribbon", "ui_kbd"];
   const SECTOR = 0x20000; // 128 KB, assumed STM32H7 flash sector
 
@@ -178,7 +178,8 @@
 
   function xorOf(b, from) { let x = 0; for (let i = from; i < b.length; i++) x ^= b[i]; return x; }
   const lengthOf = (d) => u32(d, 8);
-  const payloadSize = (len) => (Math.floor(len / 32) + 1) * 32;
+  // the fx image has no padding; its length is a multiple of 32
+  const payloadSize = (len, role) => (role === "fx" ? len : (Math.floor(len / 32) + 1) * 32);
   function roleOf(name) {
     for (const r of ROLES) if (name.includes(`minifreak_${r}__`)) return r;
     die(`unknown image ${name}`);
@@ -191,7 +192,21 @@
 
   /* ---------- build ---------- */
 
-  // pkg: bytes of the official .mnf; mods: [{id, patches}] from mods.json
+  // Two mods that need other code when both are there: `combined` of one holds the patches for the pair
+  function resolve(mods) {
+    let list = [...mods];
+    for (const mod of mods) {
+      for (const other in mod.combined || {}) {
+        const pair = list.find((m) => m.folder === other);
+        if (pair && list.includes(mod)) {
+          list = list.filter((m) => m !== mod && m !== pair).concat({ id: `${mod.id}+${pair.id}`, patches: mod.combined[other] });
+        }
+      }
+    }
+    return list;
+  }
+
+  // pkg: bytes of the official .mnf; mods: [{id, folder, patches, combined}] from mods.js
   function build(pkg, mods) {
     const zip = readZip(pkg);
     const infoEntry = zip.entries.find((e) => e.name === "info.json");
@@ -205,7 +220,14 @@
     for (const e of zip.entries.slice(1)) { checkImage(e.data, e.name); originals[e.name] = e.data; }
 
     const all = [];
-    for (const mod of mods) for (const p of mod.patches) all.push({ tag: mod.id, p });
+    const seen = new Set();                                 // the same change in several mods is made once
+    for (const mod of resolve(mods)) {
+      for (const p of mod.patches) {
+        const key = [p.image, p.address, p.old, p.new].join("|");
+        if (p.append || !seen.has(key)) all.push({ tag: mod.id, p });
+        seen.add(key);
+      }
+    }
 
     // overlap check over all patches of all mods, before anything is changed
     const ranges = all.map(({ tag, p }) => {
@@ -244,7 +266,8 @@
         if (addr + nw.length > limit) die(`${tag} ${p.address}: appended code would cross ${hex(limit)}`);
         const gap = new Uint8Array(addr - (base + length));
         const newLen = length + gap.length + nw.length;
-        const out = new Uint8Array(HEADER_SIZE + payloadSize(newLen));
+        if (role === "fx" && newLen % 32) die(`${tag} ${p.address}: the new end of the fx image must be a multiple of 32`);
+        const out = new Uint8Array(HEADER_SIZE + payloadSize(newLen, role));
         out.set(data.subarray(0, HEADER_SIZE + length), 0);
         out.set(nw, HEADER_SIZE + length + gap.length);
         put32(out, 8, newLen);
@@ -291,7 +314,7 @@
       if (newLen !== oldLen + app.length) die(`${e.name}: length field is wrong`);
       let compareTo;
       if (app.length) {
-        if (nw.length !== HEADER_SIZE + payloadSize(newLen)) die(`${e.name}: payload size does not follow the padding rule`);
+        if (nw.length !== HEADER_SIZE + payloadSize(newLen, roleOf(e.name))) die(`${e.name}: payload size does not follow the padding rule`);
         const start = HEADER_SIZE + oldLen;
         if (!equal(nw.subarray(start, start + app.length), app)) die(`${e.name}: appended bytes do not match`);
         if (nw.subarray(HEADER_SIZE + newLen).some((v) => v)) die(`${e.name}: padding is not zero`);

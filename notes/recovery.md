@@ -18,9 +18,9 @@ Research as of 2026-12-11. The sources are forum reports by users. The official 
 ## Comparison with the firmware analysis (hypotheses)
 - The bootloader is not in the update package and is therefore not overwritten by updates. A candidate for its location is `0x08100000–0x0811FFFF`, i.e. 128 KB directly before the CM4 image. The H7 can boot from there via option bytes.
 - Shift/Octave is probably read by a UI controller (ui_matrix/ui_kbd). If its firmware is broken, the key combination may no longer work. → **For now mod only CM4/CM7, never the ui_\* images.**
-- The only known check is the XOR sum in the header. **Practical test 2026-12-12:** a modified CM4 image with a correct XOR sum is accepted (`mods/001_label_test`). So there is no signature check.
+- The only known check is the XOR sum in the header. **Practical test 2026-12-12:** a modified CM4 image with a correct XOR sum is accepted (a test build with one changed label). So there is no signature check.
 
-- **FX image (mod 007, 2026-12-27):** the chip has one 128 KB flash sector and the image has neither flash unlock keys nor a jump to a boot loader. It cannot replace itself, so the update must be driven from outside, probably by the main chip. A bad FX image should therefore be replaceable with the official package. **Not tested.** A modified FX image with an unchanged version number was accepted and runs (2026-12-27), so the updater does not skip it.
+- **FX image (mod 006, 2026-12-27):** the chip has one 128 KB flash sector and the image has neither flash unlock keys nor a jump to a boot loader. It cannot replace itself, so the update must be driven from outside, probably by the main chip. A bad FX image should therefore be replaceable with the official package. **Not tested.** A modified FX image with an unchanged version number was accepted and runs (2026-12-27), so the updater does not skip it.
 
 ## Procedure before the first mod
 1. ~~Dress rehearsal~~ **done 2026-12-12:** both paths work with the original 5.0.1, the normal path and the button path (see below).
@@ -37,7 +37,7 @@ The official 5.0.1 download is a `.zip`. A copy renamed to `minifreak__5_0_1.mnf
 ## Tested on 2026-12-12
 ### 1. Normal path
 The device runs normally. MiniFreak V → Firmware Update → "Upload from file" → `.mnf`. Worked. This path needs working firmware, because the app first sends the device into update mode by command (assumption).
-- Observed later (2026-12-16, mod 003 builds): during the transfer on the normal path **the display stays dark**. The text "MiniFreak Algorithmic Synthesizer" belongs to the button path (start screen, see below), not to the normal path. A dark display during a normal-path update is therefore expected; wait for "Update Successful" and the reboot.
+- Observed later (2026-12-16, mod 002 builds): during the transfer on the normal path **the display stays dark**. The text "MiniFreak Algorithmic Synthesizer" belongs to the button path (start screen, see below), not to the normal path. A dark display during a normal-path update is therefore expected; wait for "Update Successful" and the reboot.
 
 ### 2. Button path (emergency path)
 1. Device off, hold **Shift + Octave down**, switch on. The display shows **"MiniFreak Algorithmic Synthesizer"**, i.e. no dedicated bootloader screen. The buttons were held for about 10 s. The minimum time needed is unknown.
@@ -49,7 +49,7 @@ The device runs normally. MiniFreak V → Firmware Update → "Upload from file"
    - Conclusion: wait at least 1–2 minutes, do not switch off early.
 
 ### Observation: "UPDATE REQUIRED" right after the update (2026-12-12)
-- At the end of the transfer of **mod 001** (the device had already rebooted), MiniFreak V showed **"UPDATE REQUIRED"**, with "Your Current: 5.0.1", "Latest: 5.0.1" and the bar "Please wait until device reboot… (100.0%)".
+- At the end of the transfer of **the first test build** (the device had already rebooted), MiniFreak V showed **"UPDATE REQUIRED"**, with "Your Current: 5.0.1", "Latest: 5.0.1" and the bar "Please wait until device reboot… (100.0%)".
 - After **unplugging and replugging the USB cable** once, it showed "Your MINIFREAK is up to date".
 - Interpretation (assumption): the app did not notice the reboot or the new connection and shows a stale state. Only after replugging does it query the device again. No sign of a problem.
 - MiniFreak V reads the version from the device (5.0.1). We did not change the version string in the mod, and the app does not detect the mod.

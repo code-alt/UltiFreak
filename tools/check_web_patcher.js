@@ -1,72 +1,57 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 durchgemacht
+// Copyright (C) 2026 durchgemacht, Ethan Solace
 //
-// Cross-check of the web patcher (docs/patcher.js) against the device-tested builds.
+// The web patcher (docs/patcher.js) has to give the same bytes as tools/build_mnf.py.
 //
-// Usage (from the repository root, needs Node 18 or newer):
-//     node tools/check_web_patcher.js <official-5.0.1-package.mnf> [<build_mnf.py-output.mnf> ...]
+// Usage (from the repository root, needs Node 18 and Python 3):
+//     node tools/check_web_patcher.js <official-5.0.1-package.mnf> [number of random combinations, default 40]
 //
-// Checks that docs/mods.json is what tools/build_site_data.py would write (by comparing it with
-// mods/builds.json and the patch.json files), that the package has the SHA-256 from builds.json,
-// then builds every combination listed in builds.json with docs/patcher.js and compares the SHA-256
-// of each result with the tested hash. Any further .mnf files given (built with tools/build_mnf.py)
-// must be byte-identical to one of the web patcher's results.
+// Compares every mod alone, every pair that shares code, all mods, and random combinations.
 "use strict";
 
-const fs = require("fs");
-const path = require("path");
+const fs = require("fs"), os = require("os"), path = require("path");
+const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
+const PYTHON = process.env.PYTHON || "python";
 const patcher = require(path.join(ROOT, "docs", "patcher.js"));
+const SITE = new Function(fs.readFileSync(path.join(ROOT, "docs", "mods.js"), "utf8") + "return SITE;")();
 
 async function main() {
-  const args = process.argv.slice(2);
-  if (args.length < 1) {
-    console.error("usage: node tools/check_web_patcher.js <official-5.0.1-package.mnf> [<build.mnf> ...]");
-    process.exit(2);
-  }
-  const builds = JSON.parse(fs.readFileSync(path.join(ROOT, "mods", "builds.json"), "utf8"));
-  const site = JSON.parse(fs.readFileSync(path.join(ROOT, "docs", "mods.json"), "utf8"));
+  const [file, count = "40"] = process.argv.slice(2);
+  if (!file) { console.error("usage: node tools/check_web_patcher.js <official-5.0.1-package.mnf> [count]"); process.exit(2); }
+  const fresh = spawnSync(PYTHON, ["-I", path.join(ROOT, "tools", "build_site_data.py"), "--check"], { encoding: "utf8" });
+  if (fresh.status) throw new Error(fresh.stderr || String(fresh.error));
+  const pkg = new Uint8Array(fs.readFileSync(file));
+  if ((await patcher.sha256(pkg)) !== SITE.firmware.sha256) throw new Error("this is not the official 5.0.1 package");
 
-  // docs/mods.json must carry the same patches as the source files
-  for (const m of builds.mods) {
-    const spec = JSON.parse(fs.readFileSync(path.join(ROOT, "mods", m.folder, "patch.json"), "utf8"));
-    const s = site.mods.find((x) => x.id === m.id);
-    if (!s || JSON.stringify(s.patches) !== JSON.stringify(spec.patches)) {
-      throw new Error(`docs/mods.json is out of date for mod ${m.id}: run python3 -I tools/build_site_data.py`);
-    }
-  }
-  if (JSON.stringify(site.builds.map((b) => b.sha256)) !== JSON.stringify(builds.builds.map((b) => b.sha256))) {
-    throw new Error("docs/mods.json builds differ from mods/builds.json: run python3 -I tools/build_site_data.py");
-  }
+  const mods = SITE.groups.flatMap((g) => g.mods).sort((a, b) => (a.id < b.id ? -1 : 1));
+  const sets = mods.map((m) => [m]);
+  for (const m of mods) for (const other in m.combined) sets.push([m, mods.find((x) => x.folder === other)]);
+  sets.push(mods);
+  let seed = 1;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < +count; i++) sets.push(mods.filter(() => random() < 0.5));
 
-  const pkg = new Uint8Array(fs.readFileSync(args[0]));
-  const inHash = await patcher.sha256(pkg);
-  if (inHash !== builds.firmware.sha256) throw new Error(`package SHA-256 ${inHash} is not the official ${builds.firmware.version}`);
-  console.log(`input  ok  ${inHash}`);
-
-  const results = new Map();
-  let failed = 0;
-  for (const b of builds.builds) {
-    const mods = b.mods.map((id) => site.mods.find((m) => m.id === id));
-    for (const order of [mods, [...mods].reverse()]) {   // result must not depend on the order
-      const out = patcher.build(pkg, order);
-      const h = await patcher.sha256(out);
-      const ok = h === b.sha256;
-      if (!ok) failed++;
-      results.set(h, out);
-      console.log(`${ok ? "build  ok " : "build FAIL"}  ${h}  mods ${order.map((m) => m.id).join("+")}`);
-    }
+  const out = path.join(os.tmpdir(), `ultifreak_check_${process.pid}.mnf`);
+  let bad = 0;
+  for (const set of sets) {
+    if (!set.length) continue;
+    const files = set.map((m) => path.join(ROOT, "mods", m.folder, "patch.json"));
+    const r = spawnSync(PYTHON, ["-I", path.join(ROOT, "tools", "build_mnf.py"), "--allow-fx-chip", file, ...files, out], { encoding: "utf8" });
+    if (r.status) throw new Error(r.stderr || String(r.error));
+    const want = await patcher.sha256(new Uint8Array(fs.readFileSync(out)));
+    const got = await patcher.sha256(patcher.build(pkg, set)), back = await patcher.sha256(patcher.build(pkg, [...set].reverse()));
+    const ok = got === want && back === want;
+    if (!ok) bad++;
+    console.log(`${ok ? "same" : "DIFFERENT"}  ${want.slice(0, 16)}  ${set.map((m) => m.id).join(" ")}`);
   }
-  for (const f of args.slice(1)) {
-    const h = await patcher.sha256(new Uint8Array(fs.readFileSync(f)));
-    const ok = results.has(h);
-    if (!ok) failed++;
-    console.log(`${ok ? "same   ok " : "same  FAIL"}  ${h}  ${path.basename(f)}`);
-  }
-  if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
-  console.log("OK: the web patcher reproduces every tested build");
+  fs.unlinkSync(out);
+  const all = await patcher.sha256(patcher.build(pkg, mods));
+  if (all !== SITE.builds.find((b) => b.mods === "all").sha256) { bad++; console.log("DIFFERENT  all mods against mods/catalog.json"); }
+  if (bad) { console.error(`${bad} difference(s)`); process.exit(1); }
+  console.log(`OK: ${sets.length} combinations, each in both orders, are identical to build_mnf.py`);
 }
 
 main().catch((e) => { console.error(`ERROR: ${e.message}`); process.exit(1); });

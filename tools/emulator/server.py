@@ -96,8 +96,8 @@ class Session:
         s.c = s.synth.control
         s.values, s.held, s.kind = {}, set(), None
         s.types = [s.c.types(1), s.c.types(2)]
-        s.fast = s.c.text(s.c.call(0x0817ABD4, s.c.UI, 48, 32764)).endswith("Hz")   # mod 006: LFO rates behind 100
-        s.shapes = s.c.r32(0x081440F0) != 0xFC56F7FF           # mod 016: delay, hold, slope and release delay
+        s.fast = s.c.text(s.c.call(0x0817ABD4, s.c.UI, 48, 32764)).endswith("Hz")   # mod 005: LFO rates behind 100
+        s.shapes = s.c.r32(0x081440F0) != 0xFC56F7FF           # mod 015: delay, hold, slope and release delay
         s.sound = [(sweep(), "Built-in"), (pluck(), "Built-in pluck")]
         s.preset({}, "Init")
 
