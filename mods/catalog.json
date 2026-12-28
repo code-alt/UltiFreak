@@ -12,30 +12,30 @@
         {"folder": "007_fourth_fx_slot", "title": "Fourth FX Slot", "use": "FX slot button, once more", "text": "One more effect at the same time, with modulation. In slot 4 all three slot lights are on."},
         {"folder": "004_analog_filter_types", "title": "Analog Filter Types", "use": "Filter Type button", "text": "All seven types of the analog filter instead of three: also Notch, LP1, HP1 and Notch2 (N2)."},
         {"folder": "005_fast_lfos", "title": "Fast LFOs", "use": "LFO Rate, past 100", "text": "Both LFOs go on in semitones up to 784 Hz, for FM and ring-like sounds. Sync must be off."},
-        {"folder": "015_envelope_shapes", "title": "Envelope Shapes", "use": "Shift + Attack, Decay, Sustain, Release", "text": "Delay, hold, a sustain that fades or rises, and a delayed release for the main envelope.", "untested": true}
+        {"folder": "015_envelope_shapes", "title": "Envelope Shapes", "use": "Shift + Attack, Decay, Sustain, Release", "text": "Delay, hold, a sustain that fades or rises, and a delayed release for the main envelope."}
       ]
     },
     {
       "title": "Playing and editing",
       "mods": [
         {"folder": "008_keep_sequence", "title": "Keep Sequence", "use": "Push the Preset knob in and turn it", "text": "Goes to the next sound but keeps the sequence and the tempo.", "untested": true},
-        {"folder": "010_compare", "title": "Compare", "use": "Shift + click Preset", "text": "Switches between the stored and the edited sound."},
+        {"folder": "010_compare", "title": "Compare", "use": "Shift + click Preset", "text": "Switches between the stored and the edited sound. The stored one is locked, so your edits are safe.", "untested": true},
         {"folder": "009_fx_order", "title": "FX Order", "use": "Hold the FX slot button, turn FX Type", "text": "Moves the effect to another slot, together with its modulation."},
         {"folder": "011_saved_values", "title": "Saved Values", "use": "Turn a knob", "text": "An \"=\" appears when the knob is back at the stored value."},
-        {"folder": "012_transpose", "title": "Transpose", "use": "Shift + Octave", "text": "Transposes the keyboard by a semitone. Both Octave buttons together reset it.", "untested": true},
+        {"folder": "012_transpose", "title": "Transpose", "use": "Shift + Octave", "text": "Transposes the keyboard by a semitone. Both Octave buttons together reset it."},
         {"folder": "002_midi_channel_shortcut", "title": "MIDI Channel Shortcut", "use": "Shift + step 1 to 16", "text": "Sets the MIDI output channel and saves it, without the menu."}
       ]
     },
     {
       "title": "Screen, lights and menu",
       "mods": [
-        {"folder": "014_mod_menu", "title": "Mod Menu", "use": "Utility > Mod Settings, Mod Guide", "text": "Options for the other mods, and a short guide on the synth's own screen. It lists only the mods you picked.", "untested": true},
-        {"folder": "013_light_show", "title": "Light Show", "use": "Just play", "text": "Unused step pads and the matrix lights follow what you play. Five pictures, or off.", "untested": true},
+        {"folder": "014_mod_menu", "title": "Mod Menu", "use": "Utility > Mod Settings, Mod Guide", "text": "Options for the other mods, and a short guide on the synth's own screen. It lists only the mods you picked."},
+        {"folder": "013_light_show", "title": "Light Show", "use": "Just play", "text": "Unused step pads and the matrix lights follow what you play. Five pictures, or off."},
         {"folder": "001_osc_page_layout", "title": "Osc Page Layout", "use": "Oscillator page", "text": "A volume bar twice as wide, and evenly spaced icons."}
       ]
     }
   ],
   "builds": [
-    {"mods": "all", "sha256": "34837aa64df592392d8b14919e424a249537b047f1ecc4c939ee44e51ea9e733"}
+    {"mods": "all", "sha256": "01d99b4777b071c6ef87c9461e9f8532ba2ce1ab9c4c33319ae3f5d155e2a872"}
   ]
 }

@@ -20,7 +20,7 @@ static const Entry options[] = {
 };
 static const Entry pages[] = { // three lines of up to 128 pixels
     PAGE("Keep Sequence", 0x081425e8, 0xf5069501, "Push + turn Preset:\nnext sound, keeping\nseq, tempo or both"),
-    PAGE("Compare Edits", 0x08144464, 0xff4cf04a, "Shift + click Preset:\nflips between saved\nand edited sound"),
+    PAGE("Compare Edits", 0x08144464, 0xff4cf04a, "Shift + click Preset:\nsaved or edited one.\nSaved is locked"),
     PAGE("Transpose", 0x08134520, 0xb2613430, "Shift + Octave:\none semitone.\nBoth Octaves: reset"),
     PAGE("FX Order", 0x08144450, 0xf0444629, "Hold FX slot button,\nturn FX Type: moves\nthe effect"),
     PAGE("FX Slot 4", 0x08135f20, 0xb083b5f0, "FX slot button: goes\n1, 2, 3, 4. In slot 4\nall 3 lights are on"),

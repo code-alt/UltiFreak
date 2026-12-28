@@ -375,7 +375,7 @@ The CM4 grew by about 21 KB from 2.0.0 to 5.0.1, and by 8 bytes from 5.0.0 to 5.
 ## Preset loader, snapshots, modulation targets (2026-12-27)
 Found for mods 007 to 012.
 
-**Preset in memory** at `0x1000a7f8`, 0xd60 bytes: 0 number, 4 checksum, `0x80` synth values, `0x240` FX values, `0x27e` ctrl values (1 = tempo, 2 = octave), `0x2ea` sequence settings, `0x330` steps, `0x930` automation, `0xc30` shapers. Two bytes per value.
+**Preset in memory** at `0x1000a7f8`, 0xd60 bytes: 0 number, 4 checksum, `0x80` synth values, `0x240` FX values, `0x27e` ctrl values (0 = mod wheel, 1 = pitch wheel, 2 = octave), `0x2ea` sequence settings (tempo at `0x2ec`), `0x330` steps, `0x930` automation, `0xc30` shapers. Two bytes per value.
 
 **Loader** at `0x1000bf58`: +4 edited, +6 number, +0x10 up to four snapshots of 0xd60 bytes (oldest first), +0x3590 their count.
 
@@ -390,6 +390,8 @@ Found for mods 007 to 012.
 After "done" the panel goes back to its first pages (oscillator 1, FX slot 1), and pop-ups opened before are covered. The sequencer's page closes, Sound Edit stays.
 
 **Pages** are bits at `0x1000bf40` (`0x1000ba08 + 0x538`): 8 home (only then the Preset knob browses), `0x10` Sound Edit, `0x2000000` sequencer. `0x081446a0` hands a turned knob to them, `0x0818fc10` is the preset browser. `0x0818f680` shows a preset's name and makes the next click count from it. The reading waits 30 ms and starts again with each request. With "Click To Load" off, the stock firmware does not call `0x0818f680`, so clicks closer together than that are lost.
+
+**Panel input** comes in through five functions, all (object `0x10007dfc`, control, value): knob `0x0814407c`, press `0x081453d8`, release `0x08145494`, touch `0x08144144`, turn `0x0814499c`. Controls: 22 Preset turned, 30 Preset, 39 Shift, 40/41 Octave, 42 Hold, 77 Rec, 78 Play, 79 Stop, 118/119 touch strips. Panel parameter 17 is the strips' mode: `(v*3+1) >> 15` = 0 wheels, 1 macros, 2 sequencer.
 
 **Modulation targets** are synth values 87-95 (matrix) and 63-70 (macros): `0x1000` + a synth value or `0x2000` + an FX value. The CM7 accepts all 31 FX numbers. On the panel, FX knobs are assigned at `0x08180f78`, only to the matrix. The names lie at `0x081b291c`.
 

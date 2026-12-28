@@ -14,6 +14,8 @@ Built on **[modfreak](https://github.com/durchgemacht/modfreak) by [durchgemacht
 
 ## Mods
 
+> **Only tested on a MiniFreak 37, not on the MiniFreak 49.** Both use the same firmware file, but some mods might not work on the 49.
+
 ### Sound
 | Mod | What it does | Status |
 |---|---|---|
@@ -22,24 +24,24 @@ Built on **[modfreak](https://github.com/durchgemacht/modfreak) by [durchgemacht
 | [005 fast lfos](mods/005_fast_lfos/README.md) | The Rate knob of both LFOs goes on behind 100, in semitones up to 784 Hz. Also changes the CM7 image. | works on the device |
 | [006 custom fx](mods/006_custom_fx/README.md) | Seven more effects: Shimmer, Spring, Reverse, Cloud, Rotary, Tremolo, Tape. Changes the FX image. | works on the device |
 | [007 fourth fx slot](mods/007_fourth_fx_slot/README.md) | A fourth FX slot, with modulation. Changes the FX image. | works on the device. MiniFreak V does not know it |
-| [015 envelope shapes](mods/015_envelope_shapes/README.md) | **Shift + Attack, Decay, Sustain, Release:** delay, hold, a sustain that fades or rises, and a delayed release. Also changes the CM7 image. | not tested on the device yet |
+| [015 envelope shapes](mods/015_envelope_shapes/README.md) | **Shift + Attack, Decay, Sustain, Release:** delay, hold, a sustain that fades or rises, and a delayed release. Also changes the CM7 image. | works on the device |
 
 ### Playing and editing
 | Mod | What it does | Status |
 |---|---|---|
 | [002 midi channel shortcut](mods/002_midi_channel_shortcut/README.md) | **Shift + seq step 1–16** sets the MIDI output channel 1–16, shows it in a short pop-up and saves it (survives a power cycle). The normal step action of that touch is skipped. | tested on the device |
-| [008 keep sequence](mods/008_keep_sequence/README.md) | **Push the Preset knob in and turn it:** the next sound, but the same sequence and tempo. | v3 (2026-12-27) not tested on the device yet |
+| [008 keep sequence](mods/008_keep_sequence/README.md) | **Push the Preset knob in and turn it:** the next sound, but the same sequence and tempo. | works on the device; the fix for the Push Turn Keeps setting (v4) only checked in the emulator so far |
 | [009 fx order](mods/009_fx_order/README.md) | **Hold the FX slot button + turn FX Type:** moves the effect to another slot, with its modulation. | works on the device |
-| [010 compare](mods/010_compare/README.md) | **Shift + click Preset:** switches between the stored and the edited sound. | works on the device |
+| [010 compare](mods/010_compare/README.md) | **Shift + click Preset:** switches between the stored and the edited sound. The stored one is locked, so edits cannot get lost. | works on the device; the lock (v2) only checked in the emulator so far |
 | [011 saved values](mods/011_saved_values/README.md) | A turned knob shows "= 51.4" when it is back at the stored value. | works on the device |
-| [012 transpose](mods/012_transpose/README.md) | **Shift + Octave:** transposes the keyboard by a semitone. | v1 works on the device, v2 (2026-12-27) not tested yet |
+| [012 transpose](mods/012_transpose/README.md) | **Shift + Octave:** transposes the keyboard by a semitone. | works on the device |
 
 ### Screen, lights and menu
 | Mod | What it does | Status |
 |---|---|---|
 | [001 osc page layout](mods/001_osc_page_layout/README.md) | Makes the volume bar on the oscillator page 6 instead of 3 pixels wide, so it is easier to read; version 2 also spaces the three icons and the bar evenly. | tested on the device (v3) |
-| [013 light show](mods/013_light_show/README.md) | While something sounds, the matrix lights and the unused step pads follow the voices. Five pictures or off, and the sensitivity, in the Utility menu. | not tested on the device yet |
-| [014 mod menu](mods/014_mod_menu/README.md) | **Utility > Mod Settings:** what push + turn keeps, 3 or 7 filter types, the "=" sign, the light show. **Utility > Mod Guide:** how to use each mod in the package. | not tested on the device yet |
+| [013 light show](mods/013_light_show/README.md) | While something sounds, the matrix lights and the unused step pads follow the voices. Five pictures or off, and the sensitivity, in the Utility menu. | works on the device |
+| [014 mod menu](mods/014_mod_menu/README.md) | **Utility > Mod Settings:** what push + turn keeps, 3 or 7 filter types, the "=" sign, the light show. **Utility > Mod Guide:** how to use each mod in the package. | works on the device |
 
 No button combination is used twice, and none replaces one of the original firmware; the full list is in [mods/README.md](mods/README.md#buttons). With 014 in the package, the synth explains the others itself in **Utility > Mod Guide**.
 

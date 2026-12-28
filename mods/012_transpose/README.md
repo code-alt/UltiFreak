@@ -4,7 +4,7 @@
 
 Move the keyboard by semitones.
 
-**Status:** works on the device (2026-12-27). v2 changes only the pop-ups; it is checked in the emulator with the original CM4 code, not on the device yet.
+**Status: works on the device** (2026-12-28). v2 changed only the pop-ups. Also checked in the emulator with the original CM4 code.
 
 ## Use
 - **Shift + Octave up or down:** one semitone, up to 12 in both directions. A pop-up shows "Semi tones" and the value.

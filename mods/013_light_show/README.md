@@ -4,7 +4,7 @@
 
 The lights you do not need while playing follow the sound.
 
-**Status: not tested on the device yet.** Checked in the emulator with the original CM4 code.
+**Status: works on the device** (2026-12-28). Also checked in the emulator with the original CM4 code.
 
 ## Settings
 In **Utility > Misc**, behind LED Intensity. With [Mod 014](../014_mod_menu/README.md) in the package they are in **Utility > Mod Settings** instead, together with those of the other mods. Turn to choose, click to save, like every other setting.

@@ -64,8 +64,9 @@ USED void after(void) {
   if (!MEM->keeping) return;
   const uint8_t *old = LOADER->snapshot[LOADER->snapshots];
   uint32_t k = setting(KEEPS);
-  if (k != SEQUENCE) copy(PRESET_NOW + 0x280, old + 0x280, 2);             // tempo
+  uint16_t *tempo = (uint16_t *)(PRESET_NOW + 0x2ec), t = k == SEQUENCE ? *tempo : *(const uint16_t *)(old + 0x2ec);
   if (k != TEMPO) copy(PRESET_NOW + 0x2ea, old + 0x2ea, 0xc30 - 0x2ea); // settings, steps, automation
+  *tempo = t; // lies in the middle of the settings
   MEM->kept = 1;
 }
 __asm__(".global read_hook\n.thumb_func\nread_hook:\n  push.w {r0, r1, r2, r3, r12, lr}\n  bl before\n  pop.w {r0, r1, r2, r3, r12, lr}\n"

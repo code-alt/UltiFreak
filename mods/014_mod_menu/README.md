@@ -4,7 +4,7 @@
 
 Two entries at the end of the Utility menu: the settings of the added mods, and how to use them.
 
-**Status: not tested on the device yet.** Checked in the emulator with the original CM4 code.
+**Status: works on the device** (2026-12-28). Also checked in the emulator with the original CM4 code.
 
 **Both show only what is in your package.** Without a mod that has settings, Mod Settings is not there.
 
@@ -27,7 +27,7 @@ Click a mod to read how it is used, turn to go on to the next one, click to go b
 | Page | Text |
 |---|---|
 | Keep Sequence | Push + turn Preset: next sound, keeping seq, tempo or both |
-| Compare Edits | Shift + click Preset: flips between saved and edited sound |
+| Compare Edits | Shift + click Preset: saved or edited one. Saved is locked |
 | Transpose | Shift + Octave: one semitone. Both Octaves: reset |
 | FX Order | Hold FX slot button, turn FX Type: moves the effect |
 | FX Slot 4 | FX slot button: goes 1, 2, 3, 4. In slot 4 all 3 lights are on |

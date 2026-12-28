@@ -98,6 +98,7 @@ typedef struct {
   Show show;
   int16_t env_at[4]; // 015: where the four knobs are
   uint8_t env_seen;
+  uint32_t locked[4]; // 010: buttons whose press was ignored
 } Memory;
 #define MEM ((Memory *)0x1001dbb0u)
 _Static_assert(sizeof(Memory) <= 0x300, "too big");

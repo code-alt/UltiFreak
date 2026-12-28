@@ -4,7 +4,7 @@
 
 Four more controls for the main envelope, on its own four knobs.
 
-**Status: not tested on the device yet.** Checked in the emulator with the original code of both chips.
+**Status: works on the device** (2026-12-28). Also checked in the emulator with the original code of both chips.
 
 ## How to use it
 Hold **Shift** and turn a knob of the envelope. The screen shows the value.
