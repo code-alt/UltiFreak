@@ -6,6 +6,10 @@
 >
 > Not affiliated with, endorsed by or supported by Arturia. This repository contains no Arturia firmware. You need the official package from Arturia.
 
+**[Open the web patcher](https://code-alt.github.io/UltiFreak/)**
+
+Everything here is public and open source: the mods, the patcher, the emulator and the research notes. See [License](#license).
+
 Built on **[modfreak](https://github.com/durchgemacht/modfreak) by [durchgemacht](https://github.com/durchgemacht)**, who worked out how this firmware can be modified at all. See [Credits](#credits).
 
 ## Mods
@@ -41,7 +45,7 @@ No button combination is used twice, and none replaces one of the original firmw
 
 ## Install
 1. Download the official MiniFreak **5.0.1** firmware from Arturia.
-2. Download this repository (Code > Download ZIP), unpack it and open **`docs/index.html`** in your browser. Add the firmware, pick the mods and click **Build and download**. The file never leaves your computer.
+2. Open the **[web patcher](https://code-alt.github.io/UltiFreak/)**. To use it offline, download this repository (Code > Download ZIP) and open `docs/index.html`. Add the firmware, pick the mods and click **Build and download**. The file never leaves your computer.
 3. Back up your presets.
 4. In **MiniFreak V**: Firmware Update, "Upload from file". When it says "Update Successful", wait about a minute for the restart and leave the power on.
 
