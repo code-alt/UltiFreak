@@ -15,15 +15,89 @@ function el(tag, props = {}, ...children) {
 }
 function say(id, text, kind = "") { $(id).textContent = text; $(id).className = "status " + kind; }
 
+$("sign").innerHTML = PICTURES.sign("ULTIFREAK");
+
+/* ---------- sounds ---------- */
+
+const audio = { context: null, data: {}, playing: null, turn: 0 };
+function clip(id, text) { audio.data[id].done(Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer); } // called by sounds/*.js
+function recording(id) { // a script and not an MP3 file, so that it also works from the disk
+  return (audio.data[id] ||= (() => {
+    let done, failed;
+    const p = new Promise((a, b) => { done = a; failed = b; }).then((b) => audio.context.decodeAudioData(b));
+    p.done = done;
+    document.head.append(el("script", { src: `sounds/${id}.js`, onerror: () => { delete audio.data[id]; failed(new Error("missing")); } }));
+    return p;
+  })());
+}
+function stop() {
+  audio.turn++;
+  const p = audio.playing;
+  audio.playing = null;
+  if (!p) return;
+  try { p.source?.stop(); } catch { /* has not started yet */ }
+  p.button.setAttribute("aria-pressed", "false");
+  p.pic.classList.remove("playing");
+}
+async function play(button, pic, id) {
+  const again = audio.playing?.button === button;
+  stop();
+  if (again) return;
+  const mine = audio.turn, p = (audio.playing = { button, pic });
+  button.setAttribute("aria-pressed", "true");
+  audio.context ||= new AudioContext();
+  audio.context.resume();
+  try {
+    const buffer = await recording(id);
+    if (mine !== audio.turn) return;
+    p.source = new AudioBufferSourceNode(audio.context, { buffer });
+    p.source.connect(audio.context.destination);
+    p.source.onended = () => { if (mine === audio.turn) stop(); };
+    p.source.start();
+    pic.style.setProperty("--time", buffer.duration + "s");
+    pic.classList.add("playing");
+  } catch {
+    if (mine !== audio.turn) return;
+    stop();
+    button.title = "This sound could not be loaded.";
+    button.classList.add("lost");
+  }
+}
+function sounds(mod, pic) {
+  const box = el("div", { className: "sounds" });
+  for (const [title, without, ids] of PICTURES.sounds[mod]) {
+    let last = ids[0];
+    const row = el("div", { className: "chips", role: "group" });
+    row.setAttribute("aria-label", title || "Listen");
+    const add = (name, run) => {
+      const b = el("button", { type: "button", className: "chip", onclick: () => run(b) }, name);
+      b.setAttribute("aria-pressed", "false");
+      row.append(b);
+      return b;
+    };
+    if (without) add(without, (b) => { const id = CLIPS[last].dry; pic.innerHTML = PICTURES.draw(mod, id, `Without ${CLIPS[last].name}`); play(b, pic, id); }).classList.add("dry");
+    for (const id of ids) {
+      const name = PICTURES.names[id] || CLIPS[id].name;
+      add(name, (b) => { last = id; pic.innerHTML = PICTURES.draw(mod, id); play(b, pic, id); });
+    }
+    if (title) box.append(el("p", {}, title));
+    box.append(row);
+  }
+  return box;
+}
+
 /* ---------- mods ---------- */
 
 for (const g of SITE.groups) {
-  const list = el("ul", { className: "list" });
+  const list = el("ul", { className: "cards" });
   for (const m of g.mods) {
     m.box = el("input", { type: "checkbox", checked: true, onchange: count });
     const text = el("span", { className: "text" }, m.text);
     if (m.untested) text.append(el("span", { className: "new" }, "New: this version is only tested in the emulator so far."));
-    list.append(el("li", {}, el("label", { className: "mod" }, m.box, el("b", {}, m.title), el("span", { className: "use" }, m.use), text)));
+    const pic = el("span", { className: "pic", innerHTML: PICTURES.draw(m.id) });
+    const card = el("li", { className: "card m" + m.id }, el("label", {}, pic, el("span", { className: "head" }, m.box, el("b", {}, m.title)), el("span", { className: "use" }, m.use), text));
+    if (PICTURES.sounds[m.id]) card.append(sounds(m.id, pic));
+    list.append(card);
   }
   $("mods").append(el("h3", {}, g.title), list);
 }

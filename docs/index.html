@@ -5,17 +5,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark">
   <title>UltiFreak: mods for the MiniFreak</title>
   <meta name="description" content="Add new oscillators, effects and shortcuts to the MiniFreak firmware 5.0.1. The file is patched in your browser and never uploaded.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#firmware">Skip to the patcher</a>
 <main>
   <header>
-    <h1>UltiFreak</h1>
+    <h1><span class="sr">UltiFreak</span><span id="sign"></span></h1>
     <p class="lead">Fifteen mods for the Arturia MiniFreak. Add the official firmware, pick what you want, and load the new file with MiniFreak&nbsp;V.</p>
   </header>
 
@@ -30,15 +30,16 @@
     <p class="note">Get it from Arturia's MiniFreak download page. It stays on your computer: this page has no server.</p>
   </section>
 
-  <section aria-labelledby="h2">
+  <section class="pickmods" aria-labelledby="h2">
     <div class="bar">
       <h2 id="h2"><span>2</span> Pick the mods</h2>
-      <div class="pick"><span id="count" role="status"></span><button type="button" id="all">All</button><button type="button" id="none">None</button></div>
+      <div class="pick"><span id="count" role="status"></span><button type="button" id="all">All</button><button type="button" id="none">None</button><a class="jump" href="#download">Download</a></div>
     </div>
     <div id="mods"></div>
+    <p class="note">The pictures are drawings, not the real screens. The sounds are recorded from the mods' own code in the emulator, whose analog filter is only a model, so the synth itself sounds a little different.</p>
   </section>
 
-  <section aria-labelledby="h3">
+  <section id="download" aria-labelledby="h3">
     <h2 id="h3"><span>3</span> Download</h2>
     <label class="ack" id="ack-row"><input type="checkbox" id="ack"> <span>I know this is unofficial, at my own risk, and may void my warranty. I know <a href="#back">how to go back</a>.</span></label>
     <button type="button" class="go" id="go">Build and download</button>
@@ -72,8 +73,10 @@
     <p>Not affiliated with or endorsed by Arturia. Arturia and MiniFreak are trademarks of Arturia. The firmware is © Arturia and is not hosted here.</p>
   </footer>
 </main>
-<script src="mods.js"></script>
-<script src="patcher.js"></script>
-<script src="app.js"></script>
+<script src="mods.js?v=2"></script>
+<script src="clips.js?v=2"></script>
+<script src="pictures.js?v=2"></script>
+<script src="patcher.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

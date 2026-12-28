@@ -10,7 +10,7 @@
         {"folder": "003_too_many_oscillators", "title": "Too Many Oscillators", "use": "Osc Type, past the stock types", "text": "13 new oscillators, 7 new effects for oscillator 1's sound, and oscillator 1's wavetable, sample and granular engines on oscillator 2."},
         {"folder": "006_custom_fx", "title": "Custom FX", "use": "FX Type, past Vocoder Ext", "text": "Seven more effects: Shimmer, Spring, Reverse, Cloud, Rotary, Tremolo and Tape."},
         {"folder": "007_fourth_fx_slot", "title": "Fourth FX Slot", "use": "FX slot button, once more", "text": "One more effect at the same time, with modulation. In slot 4 all three slot lights are on."},
-        {"folder": "004_analog_filter_types", "title": "Analog Filter Types", "use": "Filter Type button", "text": "All seven types of the analog filter instead of three."},
+        {"folder": "004_analog_filter_types", "title": "Analog Filter Types", "use": "Filter Type button", "text": "All seven types of the analog filter instead of three: also Notch, LP1, HP1 and Notch2 (N2)."},
         {"folder": "005_fast_lfos", "title": "Fast LFOs", "use": "LFO Rate, past 100", "text": "Both LFOs go on in semitones up to 784 Hz, for FM and ring-like sounds. Sync must be off."},
         {"folder": "015_envelope_shapes", "title": "Envelope Shapes", "use": "Shift + Attack, Decay, Sustain, Release", "text": "Delay, hold, a sustain that fades or rises, and a delayed release for the main envelope.", "untested": true}
       ]

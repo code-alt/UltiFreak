@@ -88,3 +88,5 @@ The [web patcher](../docs/index.html) builds any combination and gives the same 
 1. describe a new mod in [catalog.json](catalog.json), and update the hash of the build with all mods there,
 2. write the page's data: `python -I tools/build_site_data.py`,
 3. compare the two: `node tools/check_web_patcher.js <official-5.0.1-package>`.
+
+The page shows a drawing for each mod ([docs/pictures.js](../docs/pictures.js)) and plays recordings of 003, 005, 006 and 015, made from the mods' code by [tools/build_site_sounds.py](../tools/build_site_sounds.py). A new mod needs a drawing. After a change to the page, raise the `?v=` numbers in `docs/index.html`.
