@@ -170,7 +170,7 @@ def fx():
     go = ctypes.CDLL(str(tmp / "fx.dll")).go
     chords = render(4.2, chord((53, 57, 60, 64), 0, .5) + line((72, 76, 79), .25, .22, .75) + chord((50, 57, 60, 65), 1.6, .6), "E-Piano", knobs("E-Piano", 45, 60, 40), Env_Release=.3)
     held = render(4.2, chord((48, 55, 60, 64), 0, 3.6), "Organ", knobs("Organ", 55, 0, 10), Env_Release=.3)
-    settings = {"shimmer": (.66, .6, .5), "spring": (.6, .8, .5), "reverse": (.9, .45, .5), "cloud": (.75, .6, .65), "rotary": (.75, .35, 1), "tremolo": (.7, 1, .95), "tape": (.75, .3, 1)}
+    settings = {"shimmer": (.66, .6, .5), "spring": (.6, .8, .5), "reverse": (.66, .45, .5), "cloud": (.75, .6, .65), "rotary": (.75, .35, 1), "tremolo": (.7, 1, .95), "tape": (.75, .3, 1)}
     for i, e in enumerate(EFFECTS):
         name, x = ("held", held) if e.file in ("rotary", "tremolo") else ("keys", chords)
         n = len(x) // 16

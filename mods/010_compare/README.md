@@ -4,7 +4,7 @@
 
 Hear the stored sound next to your edits.
 
-**Status:** v2 works on the device (2026-12-28). v3 only unlocks macros, the touch strip buttons and Play; it is checked in the emulator with the original CM4 code, not on the device yet.
+**Status: works on the device** (2026-12-28). Also checked in the emulator with the original CM4 code.
 
 ## Use
 **Shift + click on the Preset knob:** the stored sound. Once more: your edited sound. The pop-up says "Saved" or "Edited".

@@ -15,6 +15,8 @@ typedef struct {
   uint16_t w[4], d[4];
   float lp[4], low[2], hold, lfo[2], dc;
   int grain[2], off[2][2];
+  Seek seek;
+  int line; // where it looks
 } Shimmer;
 
 static void shimmer_render(Fx *s, const float *l, const float *r, float *ol, float *or) {
@@ -28,10 +30,25 @@ static void shimmer_render(Fx *s, const float *l, const float *r, float *ol, flo
   for (int k = 0; k < 4; k++) g[k] = exp2s(rate * (float)sh_line[k]) * 0.5f;
   sh *= 0.43f * open;
   float keep = 1.0f - sh * sh * (0.5f + 0.15f * sh * sh); // about sqrt(1 - sh * sh)
-  if (s->fresh) { // no two lines and slots look for a match in the same block
+  if (s->fresh) { // no two lines look for a match at the same time
     p->grain[0] = 1 + 150 * s->slot;
     p->grain[1] = p->grain[0] + SH_WIN / 4;
   }
+  // Four times per grain a head starts again, never two at once. Look for its place before that.
+  for (int j = 0; j < 2; j++) {
+    int n = sh_line[j + 2];
+    for (int h = 0; h < 2; h++) {
+      int left = (h ? SH_WIN / 2 : SH_WIN) - p->grain[j];
+      if (left < 0) left += SH_WIN;
+      if ((uint32_t)(left - SEEK_LEAD) >= BLOCK) continue;
+      int w = p->w[j + 2] + left;
+      p->seek = (Seek){w - SH_MIN - SH_WIN / 2 - p->off[j][1 - h], w - SH_MIN - SH_WIN, 0, 0, SEEK - 1, 8, -1e9f};
+      if (p->seek.a >= n) p->seek.a -= n;
+      if (p->seek.b >= n) p->seek.b -= n;
+      p->line = j;
+    }
+  }
+  seek(&p->seek, s->mem + 149 + 211 + 307 + 431 + 2003 + 2477 + p->line * 2927, sh_line[p->line + 2]);
   float damp = 1.0f - 0.38f * open, in = (0.5f - 0.26f * time) * open; // long tails pile up
   // slowly changing lengths: without them single notes would ring
   p->lfo[0] = wrap(p->lfo[0] + 0.41f * BLOCK / SR);
@@ -61,11 +78,11 @@ static void shimmer_render(Fx *s, const float *l, const float *r, float *ol, flo
         int j = k - 2, *off = p->off[j], g0 = p->grain[j], g1 = g0 >= SH_WIN / 2 ? g0 - SH_WIN / 2 : g0 + SH_WIN / 2;
         p->grain[j] = g0 + 1 < SH_WIN ? g0 + 1 : 0;
         int d0 = SH_MIN + SH_WIN - g0, d1 = SH_MIN + SH_WIN - g1;
-        if (!g0) off[0] = align(m, n, w, d1 + off[1], d0);
-        if (!g1) off[1] = align(m, n, w, d0 + off[0], d1);
+        if (!g0) off[0] = p->seek.best;
+        if (!g1) off[1] = p->seek.best;
         float t = (float)g0 * (2.0f / SH_WIN);
         if (t > 1.0f) t = 2.0f - t;
-        t = t * t * (3.0f - 2.0f * t);
+        t = smooth(t);
         int a0 = w - d0 - off[0], a1 = w - d1 - off[1];
         if (a0 < 0) a0 += n;
         if (a1 < 0) a1 += n;

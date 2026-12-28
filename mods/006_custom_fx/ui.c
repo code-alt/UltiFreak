@@ -369,7 +369,7 @@ USED const char *value_text(void *ui, uint32_t id) {
   } else {
     if (show == TIME && v > 32112) return "Hold";
     // 1/1000 Hz or s at knob 0, and octaves of the whole knob times 125
-    static const uint16_t from[] = {0, 100, 397, 550, 40, 25}, range[] = {0, 1000, 633, 366, 341, 423};
+    static const uint16_t from[] = {0, 100, 397, 550, 40, 25, 700}, range[] = {0, 1000, 633, 366, 526, 423, 416};
     n = power(v * range[show] / 1000, from[show]);
     if (n < 1000) { // 0.25
       n = (n + 5) / 10;
@@ -381,7 +381,7 @@ USED const char *value_text(void *ui, uint32_t id) {
       *t++ = '.';
       t = whole(t, n % 10);
     }
-    text(t, show == HERTZ ? " Hz" : " s");
+    text(t, show == HERTZ || show == SPEED ? " Hz" : " s");
   }
   return FW_TEXT;
 }

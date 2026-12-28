@@ -17,9 +17,9 @@ Effect = namedtuple("Effect", "file name knobs place start show icon")
 EFFECTS = [
     Effect("shimmer", "Shimmer", ("Time", "Shimmer"), 1, (55, 50, 45), ("TIME", "PERCENT"), 0x14),
     Effect("spring", "Spring", ("Decay", "Boing"), 12, (50, 60, 35), ("DECAY", "PERCENT"), 0x18),
-    Effect("reverse", "Reverse", ("Time", "Feedback"), 2, (85, 25, 50), ("PIECE", "PERCENT"), 0x16),
+    Effect("reverse", "Reverse", ("Time", "Feedback"), 2, (70, 25, 50), ("PIECE", "PERCENT"), 0x16),
     Effect("cloud", "Cloud", ("Size", "Scatter"), 4, (65, 40, 60), ("GRAIN", "PERCENT"), 0x1c),
-    Effect("rotary", "Rotary", ("Speed", "Drive"), 5, (25, 25, 100), ("PERCENT", "PERCENT"), 0x15),
+    Effect("rotary", "Rotary", ("Speed", "Drive"), 5, (25, 25, 100), ("SPEED", "PERCENT"), 0x15),
     Effect("tremolo", "Tremolo", ("Rate", "Width"), 11, (70, 0, 80), ("HERTZ", "PERCENT"), 0x17),
     Effect("tape", "Tape", ("Wobble", "Drive"), 13, (40, 35, 100), ("PERCENT", "PERCENT"), 0x19),
 ]

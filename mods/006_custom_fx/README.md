@@ -4,7 +4,7 @@
 
 Seven more effects at the end of the FX Type list. No stock effect is replaced. The fourth FX slot, once part of this mod, is now [mod 007](../007_fourth_fx_slot/README.md).
 
-**Status:** version 2 (the seven effects) works on the device, clean and without pops (2026-12-27). The effects have not changed since; split from the fourth slot they run the same code.
+**Status:** version 2 works on the device (2026-12-27), but Shimmer pops next to Multi Comp or a vocoder. Version 3 (2026-12-28) fixes that; it is checked in the emulator, not on the device yet.
 
 ## Use
 Turn the FX **Type** knob past Vocoder Ext.
@@ -13,15 +13,22 @@ Turn the FX **Type** knob past Vocoder Ext.
 |---|---|---|---|
 | **Shimmer** | Time: about 0.4 to 13 s, then Hold | Shimmer: how much of the tail climbs in octaves | dry/wet |
 | **Spring** | Decay: 0.55 to 4.2 s | Boing: how much the springs chirp | dry/wet |
-| **Reverse** | Time: length of the pieces played backwards, 0.04 to 0.26 s | Feedback | dry/wet |
+| **Reverse** | Time: length of the pieces played backwards, 0.04 to 0.74 s | Feedback | dry/wet |
 | **Cloud** | Size of the grains, 0.03 to 0.26 s | Scatter | dry/wet |
-| **Rotary** | Speed: slow to fast, with run-up | Drive | dry/wet |
+| **Rotary** | Speed: 0.7 to 7 Hz, with run-up | Drive | dry/wet |
 | **Tremolo** | Rate: 0.10 to 25.6 Hz | Width: from tremolo to auto-pan | depth |
 | **Tape** | Wobble | Drive | dry/wet |
 
 - Each effect can be used in several slots at once, even three times.
 - Each slot remembers the knobs of each added effect until the next preset is loaded, like the stock effects.
 - Presets store the effect and its knobs.
+
+## Version 3
+- **Pops in heavy stacks:** Shimmer looks for the best place of its octave voices about 107 times per second, and did each search in one block: 35,000 instructions on top of the rest. With Shimmer, Multi Comp, Tremolo and SuperUnison that made 113,000 in one block, and the chip was late. A Multi Comp or vocoder in a slot that is switched off is calculated all the same, so it popped then too. The search is now spread over 17 blocks. The same stack needs at most 80,000, less than the stock firmware's heaviest set (84,000). Shimmer sounds the same.
+- **Reverse** goes up to 0.74 s per piece instead of 0.26 s, and the time shown is now that from one turn to the next. Presets with Reverse from before sound longer; turn Time down.
+- After a preset is loaded, Reverse is silent for one piece: it has nothing to play yet.
+- **Cloud** no longer gets 5 dB quieter when Scatter is turned up.
+- **Rotary** shows its speed in Hz.
 
 ## Version 2
 - **Pops:** the sound reaches the effects at only about 0.05 to 0.1 of full scale and is raised by up to 22 dB behind them. Version 1 kept its delay memory in plain 16-bit steps, which is coarse at that level, and some knobs made the sound jump. Now the memory is 16-bit floating point, tails of quiet notes are 20 to 24 dB cleaner, and knobs glide. This is very likely the cause; the pops are gone on the device.
@@ -41,8 +48,8 @@ Turn the FX **Type** knob past Vocoder Ext.
 
 ## Checked in the emulator
 - FX chip: 60 random rounds with stock effects give the same samples as the original, bit for bit.
-- Load per block of 16 samples, all three slots: at most 83,000 instructions with three Shimmers and about 48,000 typically; three of any other added effect stay below 50,000. Three stock SuperUnisons take about 70,000. The time for one block is about 160,000 cycles.
-- One effect in slot 4 (mod 007) adds about 1,000 (Tremolo) to 32,000 (Multi Comp) instructions. Four Shimmers take about 62,000 typically and 94,000 at most.
+- Load per block of 16 samples, all three slots: at most 56,000 instructions with three Shimmers; three of any other added effect stay below 50,000. Three stock SuperUnisons take about 70,000. The time for one block is about 160,000 cycles.
+- One effect in slot 4 (mod 007) adds about 1,000 (Tremolo) to 32,000 (Multi Comp) instructions. Four Shimmers take at most 73,000 in a whole block of the firmware, 135,000 before version 3.
 - With mod 007, slot 4 plays every added effect like slot 3 does.
 - Random knobs: all values finite, no runaway feedback, Amount 0 leaves the sound unchanged.
 - Turning any knob during a chord: no jumps.
@@ -57,6 +64,7 @@ Turn the FX **Type** knob past Vocoder Ext.
 | FX `0x08014d3c`, `0x08014d5c`, `0x08014d7c` | choice of the effect per slot: `fx_select` ([glue.c](glue.c)) |
 | FX `0x0801dee0`-`0x0801fbff` | appended: the effects |
 | FX RAM from `0x24068000` | delay memory, one block per slot |
+| FX RAM `0x00000040`-`0x0000ffbf` | more delay memory for Reverse: the chip's memory for fast code (ITCM), which the stock firmware does not use |
 | CM4 `0x0818dd18` | Type knob: longer list |
 | CM4 `0x0817c32c`, `0x0817c864` | knob names and values |
 | CM4 `0x0815ca70`, `0x08148252`, `0x0815ce18` | knob memory and its reset |
@@ -65,7 +73,7 @@ Turn the FX **Type** knob past Vocoder Ext.
 | CM4 `0x0812267c` | the heap ends 336 bytes earlier, room for the knob memory |
 | CM4 `0x081bb19c`-`0x081bbb63` | appended: [ui.c](ui.c) |
 
-To add or remove an effect, edit [effects.py](effects.py) and run [build.py](build.py). 1024 bytes are left in the FX image, 320 together with mod 007. build.py makes three patch files: this mod, mod 007, and `with_007.json` for both together; `build_mnf.py` picks the right one.
+To add or remove an effect, edit [effects.py](effects.py) and run [build.py](build.py). 800 bytes are left in the FX image, 96 together with mod 007. build.py makes three patch files: this mod, mod 007, and `with_007.json` for both together; `build_mnf.py` picks the right one.
 
 ```bash
 python mods/006_custom_fx/build.py <official-5.0.1-package>

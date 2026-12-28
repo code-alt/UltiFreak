@@ -10,6 +10,7 @@ typedef struct { Grain g[CL_N]; float wait, last[2]; int w, next, full; uint32_t
 static void cloud_render(Fx *s, const float *l, const float *r, float *ol, float *or) {
   PRIV(Cloud, p);
   float len = 600.0f * exp2s(3.38f * knob(s, 0)), sc = knob(s, 1), a, da = amount(s, &a);
+  float level = 0.62f + 0.4f * clampf(4.0f * sc, 0.0f, 1.0f); // spread out, the grains no longer add up
   if (s->fresh) p->rnd = 0x2545f491u + s->slot * 77777u;
   for (int i = 0; i < BLOCK; i += 2) {
     int w = p->w = p->w + 1 < MEM ? p->w + 1 : 0;
@@ -39,7 +40,7 @@ static void cloud_render(Fx *s, const float *l, const float *r, float *ol, float
       if (g->step <= 0.0f) continue;
       g->ph += g->step;
       if (g->ph >= 1.0f) { g->step = 0.0f; continue; }
-      float t = 1.0f - absf(2.0f * g->ph - 1.0f), v = 0.62f * t * t * (3.0f - 2.0f * t) * tap(s->mem, MEM, w, g->d);
+      float t = 1.0f - absf(2.0f * g->ph - 1.0f), v = level * smooth(t) * tap(s->mem, MEM, w, g->d);
       g->d += g->dd;
       y[0] += v * g->pan[0];
       y[1] += v * g->pan[1];

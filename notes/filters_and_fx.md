@@ -50,6 +50,9 @@ The firmware has seven filter types; the Type button reaches three.
 - **Messages:** `0x08009958(0x20000998, id, value)`, value 0 to 65535. Per slot (base 0, 9, 18): +0 on, +1 type, +2 to +4 knobs, +5 sub-type. 8 and 17: insert or send. 27: volume.
 - **Types:** `(value * 13 + 6) >> 16`, chosen per slot at `0x08014d3c`, `0x08014d5c`, `0x08014d7c`; slot update `0x08006d28`; audio block of 16 samples `0x080164cc`.
 - **Path of a value:** the CM4 stores it halved in shared memory from `0x380001cc`, the CM7 copies it unchanged to `0x38000540`. From there the CM4 (`0x0813e560`) sends every changed value to the FX chip, times 4 and limited to 14 bits before that: exactly twice the preset value, without its lowest bit. All 31 values are sent, also those the FX chip ignores (6, 7, 15, 16, 24, 25); mod 006 keeps its fourth slot there.
+- **Memory:** the firmware hands out AXI RAM up to `0x24067228`, most of the RAM at `0x30000000` (up to about `0x300411a8`) and of that at `0x38000000`. Buffers that no test touched are still reserved. Free: `0x24067228` up to the stack, and all 64 KB of ITCM at `0x00000000`. After power-on ITCM holds random values.
+- **Switched-off slots are calculated all the same**, for every stock effect. Multi Comp and the vocoders are the heaviest (about 32,000 instructions per block).
+- **The limit in practice:** 84,000 instructions per block run without pops, 113,000 do not (device, 2026-12-28). 93,000 were not noticed.
 - **Load:** three SuperUnisons take about 70,000 instructions per block, of about 160,000 cycles.
 - **Level:** the effects see the converter level directly, about 0.05 to 0.1 of full scale (stock Distortion begins to saturate there). Behind them comes the volume, up to x12.7, and a limiter at 0.89. So delay memory in plain 16-bit steps is too coarse; mod 006 uses 16-bit floating point.
 - Open: how the update works.
